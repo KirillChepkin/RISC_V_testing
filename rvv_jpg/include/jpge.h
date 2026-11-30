@@ -16,6 +16,28 @@ namespace rvv_jpge {
   
   class jpeg_encoder {
     private:
+      int32 m_quantization_tables[2][64];
+      void load_RGB_group(
+        const uint8* pSrc,
+        vuint8m1_t* r_group,
+        vuint8m1_t* g_group,
+        vuint8m1_t* b_group
+      );
+      void convert_RGB_block_to_YCC(
+        vuint8m1_t r_group,
+        vuint8m1_t g_group,
+        vuint8m1_t b_group,
+        vuint8m1_t* y_group,
+        vuint8m1_t* cb_group,
+        vuint8m1_t* cr_group
+      );
+      void jpeg_encoder::load_RGB_group(
+        const uint8* pSrc,
+        vuint8m1_t* r_group,
+        vuint8m1_t* g_group,
+        vuint8m1_t* b_group
+      ); 
+      void process_mcu();
     public:
       void compute_quant_table(int32 *pDst, int32 *pSrc, int32 quality);
   };

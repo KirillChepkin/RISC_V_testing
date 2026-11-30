@@ -25,4 +25,28 @@ namespace rvv_jpge {
             pDst += vl;
         }
     }
+    void jpeg_encoder::load_RGB_group(
+        const uint8* pSrc,
+        vuint8m1_t* r_group,
+        vuint8m1_t* g_group,
+        vuint8m1_t* b_group
+    ) {
+        const size_t vl = __riscv_vsetvl_e8m1(32);
+        *r_group = __riscv_vlse8_v_u8m1(pSrc,     3, vl);
+        *g_group = __riscv_vlse8_v_u8m1(pSrc + 1, 3, vl);
+        *b_group = __riscv_vlse8_v_u8m1(pSrc + 2, 3, vl);
+    }
+    void jpeg_encoder::load_and_convert_RGB_group(
+        const uint8* pSrc,
+        vuint8m1_t* y_group,
+        vuint8m1_t* cb_group,
+        vuint8m1_t* cr_group
+    ) {
+        vuint8m1_t r, g, b;
+        load_RGB_group(pSrc, &r, &g, &b);
+        convert_RGB_block_to_YCC(
+            r, g, b,
+            y_group, cb_group, cr_group
+        );
+    }
 }
