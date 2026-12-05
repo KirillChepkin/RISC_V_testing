@@ -21,9 +21,7 @@
 #define CR_B -5329 // 5329/65536 approximately equals 0.081312
 
 namespace rvv_jpge {
-    volatile unsigned int zero = 0;
-
-    void jpeg_encoder :: convert_RGB_block_to_YCC(
+    static void convert_RGB_block_to_YCC(
         vuint8m1_t r_group, vuint8m1_t g_group, vuint8m1_t b_group,
         vuint8m1_t *y_group, vuint8m1_t *cb_group, vuint8m1_t *cr_group) {
         
@@ -240,7 +238,7 @@ int main()
 
     // Run the RVV conversion repeatedly.
     for (int i = 0; i < ITERATIONS; ++i) {
-        rvv_jpge::jpeg_encoder::convert_RGB_block_to_YCC(
+        rvv_jpge::convert_RGB_block_to_YCC(
             r_group,
             g_group,
             b_group,
