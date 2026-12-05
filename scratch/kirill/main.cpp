@@ -6,7 +6,7 @@
 #ifdef VECTOR
 
 #include <riscv_vector.h>
-#include "jpge_block_color_transform.h"
+#include "jpge.h"
 
 // #include "../../rvv_jpg/src/jpge/jpge_block_color_transform.cpp"
 
