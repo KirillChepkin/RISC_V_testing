@@ -21,6 +21,7 @@
 #define CR_B -5329 // 5329/65536 approximately equals 0.081312
 
 namespace rvv_jpge {
+    volatile int zero = 0;
     static void convert_RGB_block_to_YCC(
         vuint8m1_t r_group, vuint8m1_t g_group, vuint8m1_t b_group,
         vuint8m1_t *y_group, vuint8m1_t *cb_group, vuint8m1_t *cr_group) {
