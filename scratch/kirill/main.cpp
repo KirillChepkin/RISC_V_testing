@@ -8,7 +8,6 @@
 
 #include <riscv_vector.h>
 
-#include "../../reference/src/jpge/jpge_color_transform.cpp"
 #include "../../rvv_jpg/src/jpge/jpge_block_color_transform.cpp"
 
 #else
