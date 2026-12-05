@@ -5,6 +5,8 @@
 
 #ifdef VECTOR
 
+#include <riscv_vector.h>
+
 #define HALF 32768 // half of 65536 (2^16)
 #define YR 19595 // 19595/65536 approximately equals 0.299
 #define YG 38470 // 38470/65536 approximately equals 0.587
