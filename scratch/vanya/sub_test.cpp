@@ -119,7 +119,7 @@ void test_H2V2() {
 
     vuint8m2_t result;
 
-    jpeg_compressor compressor;
+    rvv_jpge::jpeg_compressor compressor;
 
     compressor.subsample_and_merge_H2V2(
         block1, block2, block3, block4, &result
@@ -146,6 +146,6 @@ void test_H2V2() {
 
 int main() {
     test_H1V2();
-    test_H2V2()
+    test_H2V2();
     return 0;
 }
