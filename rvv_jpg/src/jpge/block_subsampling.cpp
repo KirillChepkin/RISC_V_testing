@@ -38,7 +38,7 @@ namespace rvv_jpge {
         }
 
         for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsample_block_H1V2(block1, y, vl);
+            vuint8m2_t res = jpeg_compressor::subsample_block_H1V2(block2, y, vl);
             
             size_t offset = (4 + y) * 8;
             output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 8);
