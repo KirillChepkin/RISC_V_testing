@@ -83,28 +83,28 @@ namespace rvv_jpge {
         vuint8m2_t output = __riscv_vmv_v_x_u8m2(0, 64);
 
         for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsamble_block_H2V2(block1, y, vl);
+            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block1, y, vl);
             
             size_t offset = y * 8;
             output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
         }
 
         for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsamble_block_H2V2(block2, y, vl);
+            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block2, y, vl);
             
             size_t offset = y * 8 + 4;
             output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
         }
 
         for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsamble_block_H2V2(block3, y, vl);
+            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block3, y, vl);
             
             size_t offset = (y + 4) * 8;
             output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
         }
 
         for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsamble_block_H2V2(block4, y, vl);
+            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block4, y, vl);
             
             size_t offset = (y + 4) * 8 + 4;
             output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
