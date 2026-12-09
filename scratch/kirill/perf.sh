@@ -1,6 +1,5 @@
 g++ -O3 -DNDEBUG -std=c++20 \
-    main.cpp \
-    -o color_transform_scalar
+    main.cpp -o color_transform_scalar
 
 
 g++ -O3 -DNDEBUG -std=gnu++20 \
