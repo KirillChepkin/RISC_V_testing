@@ -15,7 +15,7 @@ target_link_libraries(
 
 target_link_libraries(
     scalar_ct_dct PRIVATE
-    reference
+    reference_jpge
 )
 
 add_test(
