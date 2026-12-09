@@ -1,5 +1,5 @@
 #include <riscv_vector.h>
-#include "jpge_register_only_forward_dct.cpp"
+#include "jpge_register_only_forward_dct.h"
 
 namespace rvv_jpge {
 inline vint32m1_t DCT_DESCALE_VECTOR(vint32m1_t x, size_t n, size_t vl) {
