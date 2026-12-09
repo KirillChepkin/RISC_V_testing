@@ -1,13 +1,29 @@
 add_executable(
-    ct_dct
-    test_ct_dct.cpp)
+    vector_ct_dct
+    test_vector_ct_dct.cpp
+)
+
+add_executable(
+    scalar_ct_dct
+    test_scalar_ct_dct.cpp
+)
 
 target_link_libraries(
-    ct_dct PRIVATE
+    vector_ct_dct PRIVATE
     rvv_jpge
+)
+
+target_link_libraries(
+    scalar_ct_dct PRIVATE
+    reference
 )
 
 add_test(
     NAME test_ct_dct
-    COMMAND unit_tests
+    COMMAND perf stat -e cycles $<TARGET_FILE:test_vector_ct_dct>
+)
+
+add_test(
+    NAME test_ct_dct
+    COMMAND perf stat -e cycles $<TARGET_FILE:test_scalar_ct_dct>
 )
