@@ -2,7 +2,6 @@
 #include <riscv_vector.h>
 
 #include "jpge_color_transform.h"
-#include 
 
 // In ideal mathematical representation
 // Y = 0.299R + 0.587G + 0.114B
