@@ -14,7 +14,7 @@ inline vint32m1_t narrow_to_i16(vint32m1_t x, size_t vl) {
     return x;
 }
 
-inline vint32m1_t DCT_MUL_VECTOR(vint32m1_t x, int32 c, size_t vl) {
+inline vint32m1_t DCT_MUL_VECTOR(vint32m1_t x, int32_t c, size_t vl) {
     x = narrow_to_i16(x, vl);
     return __riscv_vmul_vx_i32m1(x, c, vl);
 }
