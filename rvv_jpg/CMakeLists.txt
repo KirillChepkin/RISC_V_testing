@@ -3,6 +3,7 @@ add_library(rvv_jpge STATIC
             src/jpge/jpge_color_transform.cpp
             src/jpge/jpge_forward_dct.cpp
             src/jpge/jpge_block_color_transform.cpp
+            src/jpge/jpge_register_only_forward_dct.cpp
 )
 
 target_include_directories(rvv_jpge PUBLIC 
