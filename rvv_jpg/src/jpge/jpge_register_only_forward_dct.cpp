@@ -1,18 +1,7 @@
 #include <riscv_vector.h>
-#include "jpge_forward_dct.h"
+#include "jpge_register_only_forward_dct.cpp"
 
 namespace rvv_jpge {
-
-// Forward DCT - DCT derived from jfdctint.
-enum {
-  CONST_BITS = 13,
-  ROW_BITS = 2,
-
-  ROW_SHIFT = CONST_BITS - ROW_BITS,
-  COLUMN_SHIFT = ROW_BITS + 3,
-  COLUMN_SHIFT_AC = CONST_BITS + ROW_BITS + 3
-};
-
 inline vint32m1_t DCT_DESCALE_VECTOR(vint32m1_t x, size_t n, size_t vl) {
     int32_t rounding = 1 << (n - 1);
     x = __riscv_vadd_vx_i32m1(x, rounding, vl);
