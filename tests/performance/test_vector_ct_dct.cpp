@@ -6,7 +6,7 @@
 #include <riscv_vector.h>
 
 #include "jpge.h"
-#include "jpge_register_only_dct.h"
+#include "jpge_register_only_forward_dct.h"
 
 namespace {
 constexpr std::size_t BLOCK_SIZE = 8;
