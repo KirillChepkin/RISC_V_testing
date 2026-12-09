@@ -1,6 +1,6 @@
 g++ -O3 -DNDEBUG -std=c++20 \
-    -I "../../reference/include"
-    main.cpp -o color_transform_scalar
+    main.cpp
+    -I "../../reference/include" -o color_transform_scalar
 
 
 g++ -O3 -DNDEBUG -std=gnu++20 \
