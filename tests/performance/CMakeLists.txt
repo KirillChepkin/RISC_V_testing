@@ -19,11 +19,11 @@ target_link_libraries(
 )
 
 add_test(
-    NAME test_ct_dct
+    NAME test_vector_ct_dct
     COMMAND perf stat -e cycles $<TARGET_FILE:test_vector_ct_dct>
 )
 
 add_test(
-    NAME test_ct_dct
+    NAME test_scalar_ct_dct
     COMMAND perf stat -e cycles $<TARGET_FILE:test_scalar_ct_dct>
 )
