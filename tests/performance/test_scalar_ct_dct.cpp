@@ -26,25 +26,24 @@ void print_block(const char* name, const CoefficientBlock& block)
 
 void transform_scalar(const PixelBlock& source, CoefficientBlock& coefficients)
 {
-    // JPEG's forward DCT operates on samples level-shifted by 128.
     for (std::size_t i = 0; i < PIXELS; ++i) {
         coefficients[i] = static_cast<std::int32_t>(source[i]) - 128;
     }
     jpge::DCT2D(coefficients.data());
 }
-} // namespace
+}
 
 int main()
 {
     PixelBlock red{}, green{}, blue{};
-    // Generate one deterministic 8x8 RGB block.
+
     for (std::size_t i = 0; i < PIXELS; ++i) {
         red[i] = static_cast<std::uint8_t>((i * 17 + 31) % 256);
         green[i] = static_cast<std::uint8_t>((i * 29 + 73) % 256);
         blue[i] = static_cast<std::uint8_t>((i * 43 + 19) % 256);
     }
 
-    // The original scalar RGB_to_YCC function expects interleaved RGB data.
+
     RgbImage rgb{}, ycbcr{};
     for (std::size_t i = 0; i < PIXELS; ++i) {
         rgb[i * 3 + 0] = red[i];
