@@ -11,7 +11,7 @@
 namespace {
 constexpr std::size_t BLOCK_SIZE = 8;
 constexpr std::size_t PIXELS = BLOCK_SIZE * BLOCK_SIZE;
-constexpr std::size_t BLOCKS = 100;
+constexpr std::size_t BLOCKS = 10000;
 constexpr std::size_t TOTAL_PIXELS = BLOCKS * PIXELS;
 using PixelBlock = std::array<std::uint8_t, TOTAL_PIXELS>;
 using CoefficientBlock = std::array<std::int32_t, PIXELS>;
