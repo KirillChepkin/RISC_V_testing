@@ -97,8 +97,6 @@ void transform_component_vector(
     encoder.convert_RGB_block_to_YCC(r_top, g_top, b_top, &y_top, &cb_top, &cr_top);
     encoder.convert_RGB_block_to_YCC(r_bottom, g_bottom, b_bottom, &y_bottom, &cb_bottom, &cr_bottom);
 
-    vuint8m1_t top, bottom;
-
     DCT_one_component(y_top, y_bottom, coefficients_y);
     DCT_one_component(cb_top, cb_bottom, coefficients_cb);
     DCT_one_component(cr_top, cr_bottom, coefficients_cr);
@@ -155,6 +153,6 @@ int main()
         // print_block("Cb DCT coefficients", cb_coefficients);
         // print_block("Cr DCT coefficients", cr_coefficients);
     }
-    std::printf("%llu\n", static_cast<unsigned long long>(checksum));
+    std::printf("checksum: %llu\n", static_cast<unsigned long long>(checksum));
     return 0;
 }
