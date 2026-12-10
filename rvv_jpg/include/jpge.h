@@ -24,15 +24,6 @@ namespace rvv_jpge {
       void convert_RGB_block_to_Y(vuint8m1_t r_group, vuint8m1_t g_group, vuint8m1_t b_group, vuint8m1_t *y_group);
       void convert_Y_block_to_YCC(vuint8m1_t y_in_group, vuint8m1_t *y_out_group, vuint8m1_t *cb_group, vuint8m1_t *cr_group);
       };
-  
-  class jpeg_compressor {
-    private:
-      vuint8m2_t subsample_block_H1V2(vuint8m2_t block, size_t y, size_t vl);
-      vuint8m2_t subsample_block_H2V2(vuint8m2_t block, size_t y, size_t vl);
-    public:
-      void subsample_and_merge_H2V2(vuint8m2_t block1, vuint8m2_t block2, vuint8m2_t block3, vuint8m2_t block4, vuint8m2_t* result);
-      void subsample_and_merge_H1V2(vuint8m2_t block1, vuint8m2_t block2, vuint8m2_t* result);
-  };
 }
 
 #endif

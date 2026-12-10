@@ -2,10 +2,12 @@
 #include <string>
 #include <vector>
 #include "jpge_internal_modules.h"
+#include "unit_tests.h"
+
 
 namespace {
-int passed = 0;
-int failed = 0;
+using unit_tests::passed;
+using unit_tests::failed;
 
 uint8 clamp_ref(int value) {
     if (value < 0) return 0;
@@ -162,13 +164,14 @@ void test_y_to_ycc() {
 }
 } // namespace
 
-int main() {
+namespace unit_tests {
+
+void run_color_transform_tests() {
     test_rgb_to_ycc();
     test_rgb_to_y();
     test_rgba_to_ycc();
     test_rgba_to_y();
     test_y_to_ycc();
-    std::cout << "\nTotal: " << (passed + failed) << ", passed: " << passed
-              << ", failed: " << failed << '\n';
-    return failed == 0 ? 0 : 1;
 }
+
+} // namespace unit_tests
