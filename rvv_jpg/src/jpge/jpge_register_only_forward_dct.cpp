@@ -97,7 +97,7 @@ void transpose_8x8(
     vint32m1_t &r4, vint32m1_t &r5, vint32m1_t &r6, vint32m1_t &r7) {
     const size_t vl = 8;
     alignas(32) int32_t scratch[64];
-    std::size_t stride = 8 * sizeof(int32_t);
+    size_t stride = 8 * sizeof(int32_t);
 
     // vint32m1x8_t tuple = __riscv_vcreate_v_i32m1x8(r0, r1, r2, r3, r4, r5, r6, r7);
     // __riscv_vsseg8e32_v_i32m1x8(scratch, tuple, vl);
