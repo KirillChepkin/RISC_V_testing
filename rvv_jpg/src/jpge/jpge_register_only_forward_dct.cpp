@@ -92,73 +92,25 @@ inline void DCT1D(
     s7 = sum_3_vectors(t4, u1, u3, vl);
 }
 
-static inline void transpose_8x8(
-    vint32m1_t& row0,
-    vint32m1_t& row1,
-    vint32m1_t& row2,
-    vint32m1_t& row3,
-    vint32m1_t& row4,
-    vint32m1_t& row5,
-    vint32m1_t& row6,
-    vint32m1_t& row7
-) {
-    constexpr size_t vl = 8;
+void transpose_8x8(
+    vint32m1_t &r0, vint32m1_t &r1, vint32m1_t &r2, vint32m1_t &r3,
+    vint32m1_t &r4, vint32m1_t &r5, vint32m1_t &r6, vint32m1_t &r7) {
+    const size_t vl = 8;
+    alignas(32) int32_t scratch[64];
 
-    // Original lane indices: [0, 1, 2, 3, 4, 5, 6, 7].
-    vuint32m1_t indices = __riscv_vid_v_u32m1(vl);
+    // Pack the 8 rows into a tuple and store interleaved (transposed) to stack
+    vint32m1x8_t tuple = __riscv_vcreate_v_i32m1x8(r0, r1, r2, r3, r4, r5, r6, r7);
+    __riscv_vsseg8e32_v_i32m1x8(scratch, tuple, vl);
 
-    // Temporary registers.
-    vint32m1_t tmp_a;
-    vint32m1_t tmp_b;
-
-    // Three butterfly stages.
-    for (unsigned k = 0; k < 3; ++k) {
-        const uint32_t bit = 1u << k;
-
-        // Permuted lane indices: j XOR (1 << k).
-        vuint32m1_t perm =
-            __riscv_vxor_vx_u32m1(indices, bit, vl);
-
-        // Mask: true when lane index j has bit k set.
-        vuint32m1_t lane_bits =
-            __riscv_vand_vx_u32m1(indices, bit, vl);
-
-        vbool32_t mask =
-            __riscv_vmsne_vx_u32m1_b32(lane_bits, 0, vl);
-
-        // Process register pairs.
-        for (unsigned i = 0; i < 8; ++i) {
-            if (i & bit) {
-                continue;
-            }
-
-            const unsigned j = i | bit;
-
-            // Select the corresponding source registers.
-            vint32m1_t* rows[8] = {
-                &row0, &row1, &row2, &row3,
-                &row4, &row5, &row6, &row7
-            };
-
-            // Gather both vectors before overwriting either source.
-            tmp_a = __riscv_vrgather_vv_i32m1(
-                *rows[j], perm, vl
-            );
-
-            tmp_b = __riscv_vrgather_vv_i32m1(
-                *rows[i], perm, vl
-            );
-
-            // Update both rows in place.
-            *rows[i] = __riscv_vmerge_vvm_i32m1(
-                *rows[i], tmp_a, mask, vl
-            );
-
-            *rows[j] = __riscv_vmerge_vvm_i32m1(
-                tmp_b, *rows[j], mask, vl
-            );
-        }
-    }
+    // Load contiguous transposed rows back
+    r0 = __riscv_vle32_v_i32m1(&scratch[0],  vl);
+    r1 = __riscv_vle32_v_i32m1(&scratch[8],  vl);
+    r2 = __riscv_vle32_v_i32m1(&scratch[16], vl);
+    r3 = __riscv_vle32_v_i32m1(&scratch[24], vl);
+    r4 = __riscv_vle32_v_i32m1(&scratch[32], vl);
+    r5 = __riscv_vle32_v_i32m1(&scratch[40], vl);
+    r6 = __riscv_vle32_v_i32m1(&scratch[48], vl);
+    r7 = __riscv_vle32_v_i32m1(&scratch[56], vl);
 }
 
 
