@@ -97,6 +97,7 @@ void transpose_8x8(
     vint32m1_t &r4, vint32m1_t &r5, vint32m1_t &r6, vint32m1_t &r7) {
     const size_t vl = 8;
     alignas(32) int32_t scratch[64];
+    std::size_t stride = 8 * sizeof(int32_t);
 
     // vint32m1x8_t tuple = __riscv_vcreate_v_i32m1x8(r0, r1, r2, r3, r4, r5, r6, r7);
     // __riscv_vsseg8e32_v_i32m1x8(scratch, tuple, vl);
@@ -111,14 +112,14 @@ void transpose_8x8(
     __riscv_vse32(scratch + 56, r7, vl);
     
 
-    r0 = __riscv_vlse32_v_i32m1(scratch, 8, vl);
-    r1 = __riscv_vlse32_v_i32m1(scratch + 1, 8, vl);
-    r2 = __riscv_vlse32_v_i32m1(scratch + 2, 8, vl);
-    r3 = __riscv_vlse32_v_i32m1(scratch + 3, 8, vl);
-    r4 = __riscv_vlse32_v_i32m1(scratch + 4, 8, vl);
-    r5 = __riscv_vlse32_v_i32m1(scratch + 5, 8, vl);
-    r6 = __riscv_vlse32_v_i32m1(scratch + 6, 8, vl);
-    r7 = __riscv_vlse32_v_i32m1(scratch + 7, 8, vl);
+    r0 = __riscv_vlse32_v_i32m1(scratch, stride, vl);
+    r1 = __riscv_vlse32_v_i32m1(scratch + 1, stride, vl);
+    r2 = __riscv_vlse32_v_i32m1(scratch + 2, stride, vl);
+    r3 = __riscv_vlse32_v_i32m1(scratch + 3, stride, vl);
+    r4 = __riscv_vlse32_v_i32m1(scratch + 4, stride, vl);
+    r5 = __riscv_vlse32_v_i32m1(scratch + 5, stride, vl);
+    r6 = __riscv_vlse32_v_i32m1(scratch + 6, stride, vl);
+    r7 = __riscv_vlse32_v_i32m1(scratch + 7, stride, vl);
 }
 
 
