@@ -98,19 +98,27 @@ void transpose_8x8(
     const size_t vl = 8;
     alignas(32) int32_t scratch[64];
 
-    // Pack the 8 rows into a tuple and store interleaved (transposed) to stack
-    vint32m1x8_t tuple = __riscv_vcreate_v_i32m1x8(r0, r1, r2, r3, r4, r5, r6, r7);
-    __riscv_vsseg8e32_v_i32m1x8(scratch, tuple, vl);
+    // vint32m1x8_t tuple = __riscv_vcreate_v_i32m1x8(r0, r1, r2, r3, r4, r5, r6, r7);
+    // __riscv_vsseg8e32_v_i32m1x8(scratch, tuple, vl);
 
-    // Load contiguous transposed rows back
-    r0 = __riscv_vle32_v_i32m1(&scratch[0],  vl);
-    r1 = __riscv_vle32_v_i32m1(&scratch[8],  vl);
-    r2 = __riscv_vle32_v_i32m1(&scratch[16], vl);
-    r3 = __riscv_vle32_v_i32m1(&scratch[24], vl);
-    r4 = __riscv_vle32_v_i32m1(&scratch[32], vl);
-    r5 = __riscv_vle32_v_i32m1(&scratch[40], vl);
-    r6 = __riscv_vle32_v_i32m1(&scratch[48], vl);
-    r7 = __riscv_vle32_v_i32m1(&scratch[56], vl);
+    __riscv_vse32(scratch + 0, r0, vl);
+    __riscv_vse32(scratch + 8, r1, vl);
+    __riscv_vse32(scratch + 16, r2, vl);
+    __riscv_vse32(scratch + 24, r3, vl);
+    __riscv_vse32(scratch + 32, r4, vl);
+    __riscv_vse32(scratch + 40, r5, vl);
+    __riscv_vse32(scratch + 48, r6, vl);
+    __riscv_vse32(scratch + 56, r7, vl);
+    
+
+    r0 = __riscv_vlse32_v_i32m1(scratch, 8, vl);
+    r1 = __riscv_vlse32_v_i32m1(scratch + 1, 8, vl);
+    r2 = __riscv_vlse32_v_i32m1(scratch + 2, 8, vl);
+    r3 = __riscv_vlse32_v_i32m1(scratch + 3, 8, vl);
+    r4 = __riscv_vlse32_v_i32m1(scratch + 4, 8, vl);
+    r5 = __riscv_vlse32_v_i32m1(scratch + 5, 8, vl);
+    r6 = __riscv_vlse32_v_i32m1(scratch + 6, 8, vl);
+    r7 = __riscv_vlse32_v_i32m1(scratch + 7, 8, vl);
 }
 
 
