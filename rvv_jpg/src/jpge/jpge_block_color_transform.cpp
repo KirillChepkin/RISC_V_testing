@@ -41,15 +41,15 @@ namespace rvv_jpge {
             // problem - extra registers are allocated to store sliding result
             // problem reported
             // solution: __riscv_vslideup_vx_i32m1_tu
-            vuint8m1_t r_part = __riscv_vslidedown_vx_u8m1(r_group, offset, pixels);
-            vuint8m1_t g_part = __riscv_vslidedown_vx_u8m1(g_group, offset, pixels);
-            vuint8m1_t b_part = __riscv_vslidedown_vx_u8m1(b_group, offset, pixels);
+            r_group = __riscv_vslidedown_vx_u8m1(r_group, vl, pixels);
+            g_group = __riscv_vslidedown_vx_u8m1(g_group, vl, pixels);
+            b_group = __riscv_vslidedown_vx_u8m1(b_group, vl, pixels);
 
             // Truncate lmul from 1 to 1/4
             // no problem
-            vuint8mf4_t r8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(r_part);
-            vuint8mf4_t g8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(g_part);
-            vuint8mf4_t b8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(b_part);
+            vuint8mf4_t r8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(r_group);
+            vuint8mf4_t g8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(g_group);
+            vuint8mf4_t b8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(b_group);
             
             // Widen 8-bit values to 16-bit values.
             // problem - widening-with-addition operation forbids reusing the register
@@ -142,15 +142,15 @@ namespace rvv_jpge {
         for (size_t part = 0; part < 4; part++) {
             const size_t offset = part * vl;
 
-            vuint8m1_t r_part = __riscv_vslidedown_vx_u8m1(r_group, offset, pixels);
-            vuint8m1_t g_part = __riscv_vslidedown_vx_u8m1(g_group, offset, pixels);
-            vuint8m1_t b_part = __riscv_vslidedown_vx_u8m1(b_group, offset, pixels);
+            r_group = __riscv_vslidedown_vx_u8m1(r_group, vl, pixels);
+            g_group = __riscv_vslidedown_vx_u8m1(g_group, vl, pixels);
+            b_group = __riscv_vslidedown_vx_u8m1(b_group, vl, pixels);
 
             // Truncate lmul from 1 to 1/4
             // no problem
-            vuint8mf4_t r8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(r_part);
-            vuint8mf4_t g8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(g_part);
-            vuint8mf4_t b8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(b_part);
+            vuint8mf4_t r8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(r_group);
+            vuint8mf4_t g8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(g_group);
+            vuint8mf4_t b8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(b_group);
             
             // Widen 8-bit values to 16-bit values.
             vuint16mf2_t r16 = __riscv_vwaddu_vx_u16mf2(r8mf4, zero, vl);

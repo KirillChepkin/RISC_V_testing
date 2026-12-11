@@ -155,7 +155,7 @@ namespace rvv_jpge {
             vuint8m1_t y8 = __riscv_vnclipu_wx_u8m1(y16, 0, vl);
             
             // store from vector to distination array
-            __riscv_vse8_v_u8m1(pDst, y8, vl);
+            __riscv_vsse8_v_u8m1(pDst, 3, y8, vl);
 
             pDst += vl;
             pSrc += 3 * vl;
@@ -168,9 +168,9 @@ namespace rvv_jpge {
             size_t vl = __riscv_vsetvl_e8m1(num_pixels);
 
             // put rgb in vector
-            vuint8m1_t r8 = __riscv_vlse8_v_u8m1(pSrc, 4, vl);
-            vuint8m1_t g8 = __riscv_vlse8_v_u8m1(pSrc + 1, 4, vl);
-            vuint8m1_t b8 = __riscv_vlse8_v_u8m1(pSrc + 2, 4, vl);
+            vuint8m1_t r8 = __riscv_vlse8_v_u8m1(pSrc, 3, vl);
+            vuint8m1_t g8 = __riscv_vlse8_v_u8m1(pSrc + 1, 3, vl);
+            vuint8m1_t b8 = __riscv_vlse8_v_u8m1(pSrc + 2, 3, vl);
 
             // The solution of the Illegal instruction issue that uses volatile constant addition.
             // Widen 8-bit values to 16-bit values.
@@ -250,9 +250,9 @@ namespace rvv_jpge {
             size_t vl = __riscv_vsetvl_e8m1(num_pixels);
 
             // put rgb in vector
-            vuint8m1_t r8 = __riscv_vlse8_v_u8m1(pSrc, 4, vl);
-            vuint8m1_t g8 = __riscv_vlse8_v_u8m1(pSrc + 1, 4, vl);
-            vuint8m1_t b8 = __riscv_vlse8_v_u8m1(pSrc + 2, 4, vl);
+            vuint8m1_t r8 = __riscv_vlse8_v_u8m1(pSrc, 3, vl);
+            vuint8m1_t g8 = __riscv_vlse8_v_u8m1(pSrc + 1, 3, vl);
+            vuint8m1_t b8 = __riscv_vlse8_v_u8m1(pSrc + 2, 3, vl);
 
             // The solution of the Illegal instruction issue that uses volatile constant addition.
             // Widen 8-bit values to 16-bit values.
@@ -284,7 +284,7 @@ namespace rvv_jpge {
             vuint8m1_t y8 = __riscv_vnclipu_wx_u8m1(y16, 0, vl);
             
             // store from vector to distination array
-            __riscv_vse8_v_u8m1(pDst, y8, vl);
+            __riscv_vsse8_v_u8m1(pDst, 3, y8, vl);
 
             pDst += vl;
             pSrc += 4 * vl;
