@@ -38,6 +38,13 @@ namespace rvv_jpge {
         for (size_t part = 0; part < 4; part++) {
             const size_t offset = part * vl;
 
+            // problem - extra registers are allocated to store sliding result
+            // problem reported
+            // solution: __riscv_vslideup_vx_i32m1_tu
+            r_group = __riscv_vslidedown_vx_u8m1(r_group, vl, pixels);
+            g_group = __riscv_vslidedown_vx_u8m1(g_group, vl, pixels);
+            b_group = __riscv_vslidedown_vx_u8m1(b_group, vl, pixels);
+
             // Truncate lmul from 1 to 1/4
             // no problem
             vuint8mf4_t r8mf4 = __riscv_vlmul_trunc_v_u8m1_u8mf4(r_group);
@@ -119,11 +126,6 @@ namespace rvv_jpge {
             y_result = __riscv_vslideup_vx_u8m1(y_result, y8m1, offset, offset + 8);
             cb_result = __riscv_vslideup_vx_u8m1(cb_result, cb8m1, offset, offset + 8);
             cr_result = __riscv_vslideup_vx_u8m1(cr_result, cr8m1, offset, offset + 8);
-
-
-            r_group = __riscv_vslidedown_vx_u8m1(r_group, vl, pixels);
-            g_group = __riscv_vslidedown_vx_u8m1(g_group, vl, pixels);
-            b_group = __riscv_vslidedown_vx_u8m1(b_group, vl, pixels);
         }
 
         *y_group = y_result;
@@ -139,6 +141,10 @@ namespace rvv_jpge {
         
         for (size_t part = 0; part < 4; part++) {
             const size_t offset = part * vl;
+
+            r_group = __riscv_vslidedown_vx_u8m1(r_group, vl, pixels);
+            g_group = __riscv_vslidedown_vx_u8m1(g_group, vl, pixels);
+            b_group = __riscv_vslidedown_vx_u8m1(b_group, vl, pixels);
 
             // Truncate lmul from 1 to 1/4
             // no problem
@@ -178,10 +184,6 @@ namespace rvv_jpge {
             vuint8m1_t y8m1 = __riscv_vlmul_ext_v_u8mf4_u8m1(y8);
             
             y_result = __riscv_vslideup_vx_u8m1(y_result, y8m1, offset, offset + 8);
-
-            r_group = __riscv_vslidedown_vx_u8m1(r_group, vl, pixels);
-            g_group = __riscv_vslidedown_vx_u8m1(g_group, vl, pixels);
-            b_group = __riscv_vslidedown_vx_u8m1(b_group, vl, pixels);
         }
 
         *y_group = y_result;
