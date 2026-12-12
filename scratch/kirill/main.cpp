@@ -19,7 +19,7 @@ vint32m8_t zig_zag_mem(
     vint32m1_t row7
 ) {
     size_t vl = 64;
-    vint32m8_t result =  __riscv_vcreate_v_i32m1_i32m8(row0, row1, row2, row3, row4, row5, row6, row7);
+    vint32m8_t result =  __riscv_vset_v_i32m1_i32m8(row0, row1, row2, row3, row4, row5, row6, row7);
     vuint32m8_t indices = __riscv_vle32_v_u32m8(zig_zag_indices, vl);
     result = __riscv_vrgather_vv_i32m8(result, indices, vl);
     return result;
