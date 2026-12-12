@@ -29,4 +29,3 @@ vint32m8_t quantize_block(
     size_t vl = 64;
     return __riscv_vdiv_vv_i32m8(block, constants, vl);
 }
-
