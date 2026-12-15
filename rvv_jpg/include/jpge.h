@@ -13,7 +13,6 @@ using uint32 = std::uint32_t;
 using uint   = unsigned int;
 
 namespace rvv_jpge {
-  
   class jpeg_encoder {
     private:
       int32_t bits_written = 0;
