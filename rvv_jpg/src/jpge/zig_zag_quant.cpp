@@ -38,3 +38,10 @@ vint32m8_t quantize_block(
     return __riscv_vdiv_vv_i32m8(block, constants, vl);
 }
 
+// a function that receives a block of pixels (as a vint32m8_t group), a pointer to some memory, a 0 <= count < 8 of bits. 
+void jpeg_encoder::write_block(
+    vint32m8_t block,
+    std::int32_t previous_amplitude)
+{
+    
+}

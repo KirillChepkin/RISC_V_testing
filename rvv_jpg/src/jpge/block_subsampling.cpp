@@ -5,7 +5,7 @@
 namespace rvv_jpge {
     volatile unsigned int zero = 0;
 
-    vuint8m2_t jpeg_compressor::subsample_block_H1V2(vuint8m2_t block, size_t y, size_t vl) {
+    vuint8m2_t jpeg_encoder::subsample_block_H1V2(vuint8m2_t block, size_t y, size_t vl) {
         vuint8m2_t indices = __riscv_vid_v_u8m2(vl);
         indices = __riscv_vadd_vx_u8m2(indices, 16 * y, vl);
         
@@ -25,20 +25,20 @@ namespace rvv_jpge {
         return __riscv_vlmul_ext_v_u8m1_u8m2(res_8);
     }
 
-    void jpeg_compressor::subsample_and_merge_H1V2(vuint8m2_t block1, vuint8m2_t block2, vuint8m2_t *result) {
+    void jpeg_encoder::subsample_and_merge_H1V2(vuint8m2_t block1, vuint8m2_t block2, vuint8m2_t *result) {
         size_t y;
         size_t vl = 8;
         vuint8m2_t output = __riscv_vmv_v_x_u8m2(0, 64);
 
         for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsample_block_H1V2(block1, y, vl);
+            vuint8m2_t res = jpeg_encoder::subsample_block_H1V2(block1, y, vl);
             
             size_t offset = y * 8;
             output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 8);
         }
 
         for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsample_block_H1V2(block2, y, vl);
+            vuint8m2_t res = jpeg_encoder::subsample_block_H1V2(block2, y, vl);
             
             size_t offset = (4 + y) * 8;
             output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 8);
@@ -47,7 +47,7 @@ namespace rvv_jpge {
         *result = output;
     }
 
-    vuint8m2_t jpeg_compressor::subsample_block_H2V2(vuint8m2_t block, size_t y, size_t vl) {
+    vuint8m2_t jpeg_encoder::subsample_block_H2V2(vuint8m2_t block, size_t y, size_t vl) {
         vuint8m2_t indices = __riscv_vid_v_u8m2(vl);
         indices = __riscv_vmul_vx_u8m2(indices, 2, vl);
         indices = __riscv_vadd_vx_u8m2(indices, 16 * y, vl);
@@ -77,34 +77,34 @@ namespace rvv_jpge {
         return __riscv_vlmul_ext_v_u8m1_u8m2(res_8);
     }
 
-    void jpeg_compressor::subsample_and_merge_H2V2(vuint8m2_t block1, vuint8m2_t block2, vuint8m2_t block3, vuint8m2_t block4, vuint8m2_t* result) {
+    void jpeg_encoder::subsample_and_merge_H2V2(vuint8m2_t block1, vuint8m2_t block2, vuint8m2_t block3, vuint8m2_t block4, vuint8m2_t* result) {
         size_t y;
         size_t vl = 4;
         vuint8m2_t output = __riscv_vmv_v_x_u8m2(0, 64);
 
         for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block1, y, vl);
+            vuint8m2_t res = jpeg_encoder::subsample_block_H2V2(block1, y, vl);
             
             size_t offset = y * 8;
             output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
         }
 
         for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block2, y, vl);
+            vuint8m2_t res = jpeg_encoder::subsample_block_H2V2(block2, y, vl);
             
             size_t offset = y * 8 + 4;
             output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
         }
 
         for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block3, y, vl);
+            vuint8m2_t res = jpeg_encoder::subsample_block_H2V2(block3, y, vl);
             
             size_t offset = (y + 4) * 8;
             output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
         }
 
         for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block4, y, vl);
+            vuint8m2_t res = jpeg_encoder::subsample_block_H2V2(block4, y, vl);
             
             size_t offset = (y + 4) * 8 + 4;
             output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
