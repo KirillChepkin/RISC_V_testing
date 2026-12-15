@@ -19,6 +19,7 @@ namespace rvv_jpge {
       vuint8m2_t subsample_block_H1V2(vuint8m2_t block, size_t y, size_t vl);
       vuint8m2_t subsample_block_H2V2(vuint8m2_t block, size_t y, size_t vl);
     public:
+      rvv_jpge::jpeg_encoder::write_block(vint32m8_t block, std::int32_t previous_amplitude);
       void compute_quant_table(int32 *pDst, int32 *pSrc, int32 quality);
       void convert_RGB_block_to_YCC(
         vuint8m1_t r_group, vuint8m1_t g_group, vuint8m1_t b_group,
