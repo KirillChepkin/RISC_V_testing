@@ -16,8 +16,15 @@ vint32m8_t zig_zag_mem(
     vint32m1_t row7
 ) {
     size_t vl = 64;
-    vint32m8_t result =  __riscv_vcreate_v_i32m1_i32m8(row0, row1, row2, row3, row4, row5, row6, row7);
-    vuint32m8_t indices = __riscv_vle32_v_u32m8(zig_zag_indices, vl);
+    vint32m8_t result = __riscv_vundefined_i32m8();
+    result = __riscv_vset_v_i32m1_i32m8(result, 0, row0);
+    result = __riscv_vset_v_i32m1_i32m8(result, 1, row1);
+    result = __riscv_vset_v_i32m1_i32m8(result, 2, row2);
+    result = __riscv_vset_v_i32m1_i32m8(result, 3, row3);
+    result = __riscv_vset_v_i32m1_i32m8(result, 4, row4);
+    result = __riscv_vset_v_i32m1_i32m8(result, 5, row5);
+    result = __riscv_vset_v_i32m1_i32m8(result, 6, row6);
+    result = __riscv_vset_v_i32m1_i32m8(result, 7, row7);
     result = __riscv_vrgather_vv_i32m8(result, indices, vl);
     return result;
 }
