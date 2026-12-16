@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 
 #include <riscv_vector.h>
 
@@ -126,13 +127,17 @@ std::uint64_t accumulate_checksum(
 
 
 
-int main()
+int main(int argc, char* argv[])
 {
     PixelBlock red{}, green{}, blue{};
     for (std::size_t i = 0; i < TOTAL_PIXELS; ++i) {
         red[i] = static_cast<std::uint8_t>((i * 17 + 31) % 256);
         green[i] = static_cast<std::uint8_t>((i * 29 + 73) % 256);
         blue[i] = static_cast<std::uint8_t>((i * 43 + 19) % 256);
+    }
+
+    if (argc > 1 && std::strcmp(argv[1], "--init-only")) {
+        return 0;
     }
 
     CoefficientBlock y_coefficients{}, cb_coefficients{}, cr_coefficients{};
