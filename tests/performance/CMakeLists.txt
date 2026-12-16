@@ -13,6 +13,11 @@ add_executable(
     test_vwadd.cpp
 )
 
+target_link_libraries(
+    vwaddu_twice PRIVATE
+    rvv_jpge
+)
+
 
 
 
