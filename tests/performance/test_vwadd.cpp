@@ -1,11 +1,14 @@
 #include <array>
-#include <riscv_vector.h>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
 
-#include "jpge_forward_dct.h"
+#include <riscv_vector.h>
 
 constexpr std::size_t BLOCKS = 10000;
 constexpr std::size_t BLOCK_SIZE = 64;
-constexpr std::size_t TOTAL_PIXELS = BLOCK_SIZE * BLOCKS;
+constexpr std::size_t PIXELS = BLOCK_SIZE * BLOCKS;
 
 using PixelArray = std::array<std::uint8_t, PIXELS>;
 
@@ -13,7 +16,19 @@ PixelArray red;
 PixelArray green;
 PixelArray blue;
 
-void populate_array(PixelArray& array) {
+static inline void accumulate_checksum_u32m4(vuint32m4_t vector, uint64_t& checksum, std::size_t vl) {
+    vuint32m1_t vzero = __riscv_vmv_v_x_u32m1(0, vl);
+    vuint32m1_t vsum = __riscv_vredsum_vs_u32m4_u32m1(vector, vzero, vl);
+    checksum += (std::uint64_t)__riscv_vmv_x_s_u32m1_u32(vsum);
+}
+
+// static inline void accumulate_checksum_u8m1(vuint8m1_t vector, uint64_t& checksum, std::size_t vl) {
+//     vuint8m1_t vzero = __riscv_vmv_v_x_u8m1(0, vl);
+//     vuint8m1_t vsum = __riscv_vredsum_vs_u8m1_u8m1(vector, vzero, vl);
+//     checksum += __riscv_vmv_x_s_u8m1_u8(vsum);
+}
+
+static inline void populate_array(PixelArray& array) {
     std::size_t size = array.size();
     for (std::size_t i = 0; i < size; ++i) {
         array[i] = static_cast<std::uint8_t>((i * 17 + 31) % 256);
@@ -21,41 +36,82 @@ void populate_array(PixelArray& array) {
 }
 
 int main(int argc, char* argv[]) {
-    only_overhead = argc == 2 && strcmp(argv[1], "--only-overhead");
-    volatile int zero = 0;
+    volatile std::uint32_t zero = 0;
 
     populate_array(red);
     populate_array(green);
     populate_array(blue);
     
-    std::size_t size = array.size();
+    std::size_t size = PIXELS;
     std::size_t vl = __riscv_vsetvl_e8m1(32);
-    if (!only_overhead) {
-        for (int i = 0; i < size; i += vl) {
-            vuint8m1_t reg_red8 = __riscv_vle8_v_u8m1(red.data(), vl);
-            vuint8m1_t reg_green8 = __riscv_vle8_v_u8m1(green.data(), vl);
-            vuint8m1_t reg_blue8 = __riscv_vle8_v_u8m1(blue.data(), vl);
+    std::uint64_t checksum = 0;
+    if (argc == 1) {
+        for (std::size_t i = 0; i < size; i += vl) {
+            vuint8m1_t reg_red8 = __riscv_vle8_v_u8m1(red.data() + i, vl);
+            vuint8m1_t reg_green8 = __riscv_vle8_v_u8m1(green.data() + i, vl);
+            vuint8m1_t reg_blue8 = __riscv_vle8_v_u8m1(blue.data() + i, vl);
 
-            vuint8m1_t reg_red16 = __riscv_vwadd_vx_u16m2(reg_red8, zero, vl);
-            vuint8m1_t reg_green16 = __riscv_vwadd_vx_u16m2(reg_green8, zero, vl);
-            vuint8m1_t reg_blue16 = __riscv_vwadd_vx_u16m2(reg_blue8, zero, vl);
+            vuint16m2_t reg_red16 = __riscv_vwaddu_vx_u16m2(reg_red8, zero, vl);
+            vuint16m2_t reg_green16 = __riscv_vwaddu_vx_u16m2(reg_green8, zero, vl);
+            vuint16m2_t reg_blue16 = __riscv_vwaddu_vx_u16m2(reg_blue8, zero, vl);
 
-            vuint8m1_t reg_red32 = __riscv_vwadd_vx_u32m1(reg_red16, zero, vl);
-            vuint8m1_t reg_green32 = __riscv_vwadd_vx_u32m1(reg_green16, zero, vl);
-            vuint8m1_t reg_blue32 = __riscv_vwadd_vx_u32m1(reg_blue16, zero, vl);
+            vuint32m4_t reg_red32 = __riscv_vwaddu_vx_u32m4(reg_red16, zero, vl);
+            vuint32m4_t reg_green32 = __riscv_vwaddu_vx_u32m4(reg_green16, zero, vl);
+            vuint32m4_t reg_blue32 = __riscv_vwaddu_vx_u32m4(reg_blue16, zero, vl);
+
+            accumulate_checksum_u32m4(reg_red32, checksum, vl);
+            accumulate_checksum_u32m4(reg_green32, checksum, vl);
+            accumulate_checksum_u32m4(reg_blue32, checksum, vl);
         }
     }
-    else {
-        for (int i = 0; i < size; i += vl) {
-            vuint8m1_t reg_red8 = __riscv_vle8_v_u8m1(red.data(), vl);
-            vuint8m1_t reg_green8 = __riscv_vle8_v_u8m1(green.data(), vl);
-            vuint8m1_t reg_blue8 = __riscv_vle8_v_u8m1(blue.data(), vl);
+    else if (argc == 2 && (strcmp(argv[1], "--zero-filling-overhead") == 0)) {
+        for (std::size_t i = 0; i < size; i += vl) {
+            vuint32m4_t reg_red32 = __riscv_vmv_v_x_u32m4(0, vl);
+            vuint32m4_t reg_green32 = __riscv_vmv_v_x_u32m4(0, vl);
+            vuint32m4_t reg_blue32 = __riscv_vmv_v_x_u32m4(0, vl);
 
-            vuint8m1_t reg_red32 = __riscv_vwadd_vx_u32m1(reg_red16, zero, vl);
-            vuint8m1_t reg_green32 = __riscv_vwadd_vx_u32m1(reg_green16, zero, vl);
-            vuint8m1_t reg_blue32 = __riscv_vwadd_vx_u32m1(reg_blue16, zero, vl);
-
-            
+            asm volatile(
+                ""
+                :
+                : "vr"(reg_red32), "vr"(reg_green32), "vr"(reg_blue32)
+            );
         }
     }
+    else if (argc == 2 && (strcmp(argv[1], "--approximate-overhead") == 0)) {
+        for (std::size_t i = 0; i < size; i += vl) {
+            vuint8m1_t reg_red8 = __riscv_vle8_v_u8m1(red.data() + i, vl);
+            vuint8m1_t reg_green8 = __riscv_vle8_v_u8m1(green.data() + i, vl);
+            vuint8m1_t reg_blue8 = __riscv_vle8_v_u8m1(blue.data() + i, vl);
+
+            asm volatile(
+                ""
+                :
+                : "vr"(reg_red8), "vr"(reg_green8), "vr"(reg_blue8)
+            );
+
+            // vuint32m4_t reg_red32;
+            // vuint32m4_t reg_green32;
+            // vuint32m4_t reg_blue32;
+
+            // asm volatile(
+            //     ""
+            //     : "+vr"(reg_red32),
+            //     "+vr"(reg_green32),
+            //     "+vr"(reg_blue32)
+            // );
+
+            vuint32m4_t reg_red32 = __riscv_vmv_v_x_u32m4(0, vl);
+            vuint32m4_t reg_green32 = __riscv_vmv_v_x_u32m4(0, vl);
+            vuint32m4_t reg_blue32 = __riscv_vmv_v_x_u32m4(0, vl);
+
+            accumulate_checksum_u32m4(reg_red32, checksum, vl);
+            accumulate_checksum_u32m4(reg_green32, checksum, vl);
+            accumulate_checksum_u32m4(reg_blue32, checksum, vl);
+
+            // accumulate_checksum_u8m1(reg_red8, checksum, vl);
+            // accumulate_checksum_u8m1(reg_green8, checksum, vl);
+            // accumulate_checksum_u8m1(reg_blue8, checksum, vl);
+        }
+    }
+    std::printf("checksum: %llu", (unsigned long long)checksum);
 }

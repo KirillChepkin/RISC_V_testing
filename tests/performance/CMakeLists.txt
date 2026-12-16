@@ -8,6 +8,20 @@ add_executable(
     test_scalar_ct_dct.cpp
 )
 
+add_executable(
+    vwaddu_twice
+    test_vwadd.cpp
+)
+
+
+
+
+
+
+
+
+
+
 target_link_libraries(
     vector_ct_dct PRIVATE
     rvv_jpge
@@ -17,6 +31,11 @@ target_link_libraries(
     scalar_ct_dct PRIVATE
     reference_jpge
 )
+
+
+
+
+
 
 add_test(
     NAME vector_ct_dct
@@ -35,5 +54,20 @@ add_test(
 
 add_test(
     NAME scalar_input_data_generation
-    COMMAND perf stat -e cycles $<TARGET_FILE:vector_ct_dct> --input-only
+    COMMAND perf stat -e cycles $<TARGET_FILE:scalar_ct_dct> --input-only
+)
+
+add_test(
+    NAME vwaddu_twice
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice>
+)
+
+add_test(
+    NAME vwaddu_twice_approximate_overheead
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --approximate-overhead
+)
+
+add_test(
+    NAME vwaddu_twice_zero_filling_overhead
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --zero-filling-overhead
 )
