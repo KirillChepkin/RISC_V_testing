@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 
 #include "jpge_internal_modules.h"
 
@@ -61,7 +62,7 @@ std::uint64_t accumulate_checksum(
 
 
 
-int main() {
+int main(int argc, char* argv[]) {
     RgbImage rgb{}, ycbcr{};
     PixelBlock y{}, cb{}, cr{};
     std::uint64_t checksum = 0;
@@ -70,6 +71,11 @@ int main() {
         rgb[i * 3 + 0] = static_cast<std::uint8_t>((i * 17 + 31) % 256);
         rgb[i * 3 + 1] = static_cast<std::uint8_t>((i * 29 + 73) % 256);
         rgb[i * 3 + 2] = static_cast<std::uint8_t>((i * 43 + 19) % 256);
+    }
+
+
+    if (argc > 1 && std::strcmp(argv[1], "--input-only") == 0) {
+        return 0;
     }
 
     for (std::size_t i = 0; i < BLOCKS; i++) {

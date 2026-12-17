@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 
 #include <riscv_vector.h>
 
@@ -126,7 +127,7 @@ std::uint64_t accumulate_checksum(
 
 
 
-int main()
+int main(int argc, char* argv[])
 {
     PixelBlock red{}, green{}, blue{};
     for (std::size_t i = 0; i < TOTAL_PIXELS; ++i) {
@@ -143,6 +144,10 @@ int main()
     }
     rvv_jpge::jpeg_encoder encoder;
     std::uint64_t checksum = 0;
+
+    if (argc > 1 && std::strcmp(argv[1], "--input-only") == 0) {
+        return 0;
+    }
 
     for (std::size_t i = 0; i < BLOCKS; i++) {
         transform_component_vector(
