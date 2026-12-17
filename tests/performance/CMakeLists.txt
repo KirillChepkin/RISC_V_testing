@@ -60,12 +60,12 @@ add_test(
 )
 
 add_test(
-    NAME vector_input_data_generation
+    NAME vector_ct_dct_input_data_generation
     COMMAND perf stat -e cycles $<TARGET_FILE:vector_ct_dct> --input-only
 )
 
 add_test(
-    NAME scalar_input_data_generation
+    NAME scalar_ct_dct_input_data_generation
     COMMAND perf stat -e cycles $<TARGET_FILE:scalar_ct_dct> --input-only
 )
 

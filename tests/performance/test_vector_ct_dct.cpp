@@ -136,10 +136,6 @@ int main(int argc, char* argv[])
         blue[i] = static_cast<std::uint8_t>((i * 43 + 19) % 256);
     }
 
-    if (argc > 1 && std::strcmp(argv[1], "--init-only") == 0) {
-        return 0;
-    }
-
     CoefficientBlock y_coefficients{}, cb_coefficients{}, cr_coefficients{};
     const std::size_t input_vl = __riscv_vsetvl_e8m1(32);
     if (input_vl != 32) {
@@ -148,6 +144,10 @@ int main(int argc, char* argv[])
     }
     rvv_jpge::jpeg_encoder encoder;
     std::uint64_t checksum = 0;
+
+    if (argc > 1 && std::strcmp(argv[1], "--input-only") == 0) {
+        return 0;
+    }
 
     for (std::size_t i = 0; i < BLOCKS; i++) {
         transform_component_vector(
