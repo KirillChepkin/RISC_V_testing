@@ -13,9 +13,16 @@ add_executable(
     test_vwadd.cpp
 )
 
+
+
+
 target_link_libraries(
     vwaddu_twice PRIVATE
-    rvv_jpge
+    rvv_options
+)
+target_link_libraries(
+    vector_ct_dct PRIVATE
+    rvv_options
 )
 
 
