@@ -75,7 +75,7 @@ add_test(
 )
 
 add_test(
-    NAME vwaddu_twice_approximate_overheead
+    NAME vwaddu_twice_approximate_overhead
     COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --approximate-overhead
 )
 
