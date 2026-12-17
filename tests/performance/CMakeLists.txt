@@ -83,3 +83,8 @@ add_test(
     NAME vwaddu_twice_zero_filling_overhead
     COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --zero-filling-overhead
 )
+
+add_test(
+    NAME vwaddu_twice_only_loop
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --only-loop
+)

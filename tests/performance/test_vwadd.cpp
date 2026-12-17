@@ -22,12 +22,6 @@ static inline void accumulate_checksum_u32m4(vuint32m4_t vector, uint64_t& check
     checksum += (std::uint64_t)__riscv_vmv_x_s_u32m1_u32(vsum);
 }
 
-// static inline void accumulate_checksum_u8m1(vuint8m1_t vector, uint64_t& checksum, std::size_t vl) {
-//     vuint8m1_t vzero = __riscv_vmv_v_x_u8m1(0, vl);
-//     vuint8m1_t vsum = __riscv_vredsum_vs_u8m1_u8m1(vector, vzero, vl);
-//     checksum += __riscv_vmv_x_s_u8m1_u8(vsum);
-// }
-
 static inline void populate_array(PixelArray& array) {
     std::size_t size = array.size();
     for (std::size_t i = 0; i < size; ++i) {
@@ -88,18 +82,7 @@ int main(int argc, char* argv[]) {
                 :
                 : "vr"(reg_red8), "vr"(reg_green8), "vr"(reg_blue8)
             );
-
-            // vuint32m4_t reg_red32;
-            // vuint32m4_t reg_green32;
-            // vuint32m4_t reg_blue32;
-
-            // asm volatile(
-            //     ""
-            //     : "+vr"(reg_red32),
-            //     "+vr"(reg_green32),
-            //     "+vr"(reg_blue32)
-            // );
-
+            
             vuint32m4_t reg_red32 = __riscv_vmv_v_x_u32m4(0, vl);
             vuint32m4_t reg_green32 = __riscv_vmv_v_x_u32m4(0, vl);
             vuint32m4_t reg_blue32 = __riscv_vmv_v_x_u32m4(0, vl);
@@ -107,10 +90,11 @@ int main(int argc, char* argv[]) {
             accumulate_checksum_u32m4(reg_red32, checksum, vl);
             accumulate_checksum_u32m4(reg_green32, checksum, vl);
             accumulate_checksum_u32m4(reg_blue32, checksum, vl);
-
-            // accumulate_checksum_u8m1(reg_red8, checksum, vl);
-            // accumulate_checksum_u8m1(reg_green8, checksum, vl);
-            // accumulate_checksum_u8m1(reg_blue8, checksum, vl);
+        }
+    }
+    else if (argc == 2 && (strcmp(argv[1], "--only-loop") == 0)) {
+        for (std::size_t i = 0; i < size; i += vl) {
+            asm volatile("" ::: "memory");
         }
     }
     std::printf("checksum: %llu", (unsigned long long)checksum);
