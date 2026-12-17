@@ -74,7 +74,7 @@ int main(int argc, char* argv[]) {
     }
 
 
-    if (argc > 1 && std::strcmp(argv[1], "--init-only") == 0) {
+    if (argc > 1 && std::strcmp(argv[1], "--input-only") == 0) {
         return 0;
     }
 
