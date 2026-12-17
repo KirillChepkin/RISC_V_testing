@@ -26,7 +26,7 @@ static inline void accumulate_checksum_u32m4(vuint32m4_t vector, uint64_t& check
 //     vuint8m1_t vzero = __riscv_vmv_v_x_u8m1(0, vl);
 //     vuint8m1_t vsum = __riscv_vredsum_vs_u8m1_u8m1(vector, vzero, vl);
 //     checksum += __riscv_vmv_x_s_u8m1_u8(vsum);
-}
+// }
 
 static inline void populate_array(PixelArray& array) {
     std::size_t size = array.size();
