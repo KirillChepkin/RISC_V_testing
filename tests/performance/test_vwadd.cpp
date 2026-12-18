@@ -130,9 +130,9 @@ int main(int argc, char* argv[]) {
     }
     else if (argc == 2 && (strcmp(argv[1], "--mf4-zero-filling-overhead") == 0)) {
         for (std::size_t i = 0; i < size; i += vl) {
-            vuint32m1_t reg_red32 = __riscv_vmv_v_x_u32m4(0, vl);
-            vuint32m1_t reg_green32 = __riscv_vmv_v_x_u32m4(0, vl);
-            vuint32m1_t reg_blue32 = __riscv_vmv_v_x_u32m4(0, vl);
+            vuint32m1_t reg_red32 = __riscv_vmv_v_x_u32m1(0, vl);
+            vuint32m1_t reg_green32 = __riscv_vmv_v_x_u32m1(0, vl);
+            vuint32m1_t reg_blue32 = __riscv_vmv_v_x_u32m1(0, vl);
 
             asm volatile(
                 ""
