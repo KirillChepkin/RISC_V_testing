@@ -1,3 +1,6 @@
+add_compile_options(-O0)
+
+
 add_executable(
     vector_ct_dct
     test_vector_ct_dct.cpp
@@ -73,7 +76,7 @@ add_test(
 
 add_test(
     NAME vwaddu_m1_total
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total
 )
 
 add_test(
@@ -85,7 +88,7 @@ add_test(
 
 add_test(
     NAME vwaddu_mf4_total
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-total
 )
 
 add_test(

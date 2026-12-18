@@ -43,7 +43,7 @@ int main(int argc, char* argv[]) {
     std::size_t size = PIXELS;
     std::size_t vl = __riscv_vsetvl_e8m1(32);
     std::uint64_t checksum = 0;
-    if (argc == 2 && (strcmp(argv[1], "--vwaddu-m1") == 0)) {
+    if (argc == 2 && (strcmp(argv[1], "--vwaddu-m1-total") == 0)) {
         for (std::size_t i = 0; i < size; i += vl) {
             vuint8m1_t reg_red8 = __riscv_vle8_v_u8m1(red.data() + i, vl);
             vuint8m1_t reg_green8 = __riscv_vle8_v_u8m1(green.data() + i, vl);
@@ -83,7 +83,7 @@ int main(int argc, char* argv[]) {
             accumulate_checksum_u32m4(reg_blue32, checksum, vl);
         }
     }
-    else if (argc == 2 && (strcmp(argv[1], "--vwaddu-mf4") == 0)) {
+    else if (argc == 2 && (strcmp(argv[1], "--vwaddu-mf4-total") == 0)) {
         std::size_t quarter_vl = vl / 4;
         for (std::size_t i = 0; i < size; i += vl) {
             vuint8m1_t reg_red8 = __riscv_vle8_v_u8m1(red.data() + i, vl);
@@ -146,5 +146,9 @@ int main(int argc, char* argv[]) {
             asm volatile("" ::: "memory");
         }
     }
+    else {
+        return 1;
+    }
     std::printf("checksum: %llu", (unsigned long long)checksum);
+    return 0;
 }
