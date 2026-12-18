@@ -77,19 +77,19 @@ add_test(
 )
 
 add_test(
-    NAME vwaddu_twice_approximate_overhead
+    NAME vwaddu_m1_overhead
     COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-overhead
 )
 
 
 
 add_test(
-    NAME vwaddu_m1_total
+    NAME vwaddu_mf4_total
     COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4
 )
 
 add_test(
-    NAME vwaddu_twice_approximate_overhead
+    NAME vwaddu_mf4_overhead
     COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead
 )
 
