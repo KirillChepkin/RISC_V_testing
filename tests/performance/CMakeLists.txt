@@ -69,15 +69,30 @@ add_test(
     COMMAND perf stat -e cycles $<TARGET_FILE:scalar_ct_dct> --input-only
 )
 
+
+
 add_test(
-    NAME vwaddu_twice
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice>
+    NAME vwaddu_m1_total
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1
 )
 
 add_test(
     NAME vwaddu_twice_approximate_overhead
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --approximate-overhead
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-overhead
 )
+
+
+
+add_test(
+    NAME vwaddu_m1_total
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4
+)
+
+add_test(
+    NAME vwaddu_twice_approximate_overhead
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead
+)
+
 
 add_test(
     NAME vwaddu_twice_zero_filling_overhead
