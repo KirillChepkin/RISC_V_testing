@@ -30,6 +30,12 @@ namespace rvv_jpge {
         vuint8m1_t* cb_group,
         vuint8m1_t* cr_group
       );
+      void insert_chroma_pair(
+        vuint8m1_t chroma,
+        size_t pair_index,
+        vuint8m2_t* block_left,
+        vuint8m2_t* block_right
+      );
       void process_mcu();
       void process_mcu_row_pair(
         const uint8* row0,

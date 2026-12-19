@@ -50,6 +50,77 @@ namespace rvv_jpge {
             y_group, cb_group, cr_group
         );
     }
+
+    void jpeg_encoder::insert_chroma_pair(
+        vuint8m1_t chroma,
+        size_t pair_index,
+        vuint8m2_t* block_left,
+        vuint8m2_t* block_right
+    ) {
+        // Номер пары внутри соответствующего блока: 0, 1, 2 или 3.
+        const size_t local_pair = pair_index % 4;
+
+        // Смещение первой из двух строк в блоке 8x8.
+        const size_t offset = local_pair * 16;
+
+        // Извлекаем четыре фрагмента по 8 элементов.
+        vuint8m1_t left_row0 =
+            __riscv_vslidedown_vx_u8m1(chroma, 0, 8);
+
+        vuint8m1_t right_row0 =
+            __riscv_vslidedown_vx_u8m1(chroma, 8, 8);
+
+        vuint8m1_t left_row1 =
+            __riscv_vslidedown_vx_u8m1(chroma, 16, 8);
+
+        vuint8m1_t right_row1 =
+            __riscv_vslidedown_vx_u8m1(chroma, 24, 8);
+
+        // Расширяем LMUL: m1 -> m2.
+        vuint8m2_t left0_m2 =
+            __riscv_vlmul_ext_v_u8m1_u8m2(left_row0);
+
+        vuint8m2_t right0_m2 =
+            __riscv_vlmul_ext_v_u8m1_u8m2(right_row0);
+
+        vuint8m2_t left1_m2 =
+            __riscv_vlmul_ext_v_u8m1_u8m2(left_row1);
+
+        vuint8m2_t right1_m2 =
+            __riscv_vlmul_ext_v_u8m1_u8m2(right_row1);
+
+        // Записываем первую строку пары.
+        *block_left = __riscv_vslideup_vx_u8m2(
+            *block_left,
+            left0_m2,
+            offset,
+            offset + 8
+        );
+
+        *block_right = __riscv_vslideup_vx_u8m2(
+            *block_right,
+            right0_m2,
+            offset,
+            offset + 8
+        );
+
+        // Записываем вторую строку пары.
+        *block_left = __riscv_vslideup_vx_u8m2(
+            *block_left,
+            left1_m2,
+            offset + 8,
+            offset + 16
+        );
+
+        *block_right = __riscv_vslideup_vx_u8m2(
+            *block_right,
+            right1_m2,
+            offset + 8,
+            offset + 16
+        );
+    }
+
+
     void jpeg_encoder::process_mcu_row_pair(
         const uint8* row0,
         const uint8* row1
