@@ -27,11 +27,11 @@ namespace rvv_jpge {
     }
     void jpeg_encoder::load_RGB_group(
         const uint8* pSrc,
+        size_t vl,
         vuint8m1_t* r_group,
         vuint8m1_t* g_group,
         vuint8m1_t* b_group
     ) {
-        const size_t vl = __riscv_vsetvl_e8m1(32);
         *r_group = __riscv_vlse8_v_u8m1(pSrc,     3, vl);
         *g_group = __riscv_vlse8_v_u8m1(pSrc + 1, 3, vl);
         *b_group = __riscv_vlse8_v_u8m1(pSrc + 2, 3, vl);
@@ -42,11 +42,56 @@ namespace rvv_jpge {
         vuint8m1_t* cb_group,
         vuint8m1_t* cr_group
     ) {
+        const size_t vl = __riscv_vsetvl_e8m1(32);
         vuint8m1_t r, g, b;
-        load_RGB_group(pSrc, &r, &g, &b);
+        load_RGB_group(pSrc, vl, &r, &g, &b);
         convert_RGB_block_to_YCC(
             r, g, b,
             y_group, cb_group, cr_group
         );
+    }
+    void jpeg_encoder::process_mcu_row_pair(
+        const uint8* row0,
+        const uint8* row1
+    ) {
+        // Загружаем по 16 пикселей из каждой строки.
+        const size_t row_vl = __riscv_vsetvl_e8m1(16);
+
+        // RGB первой строки.
+        vuint8m1_t r0, g0, b0;
+
+        // RGB второй строки.
+        vuint8m1_t r1, g1, b1;
+
+        load_RGB_group(row0, row_vl, &r0, &g0, &b0);
+        load_RGB_group(row1, row_vl, &r1, &g1, &b1);
+
+        // Создаём векторы для объединённых 32 пикселей.
+        const size_t mcu_vl = __riscv_vsetvl_e8m1(32);
+
+        vuint8m1_t r = r0;
+        vuint8m1_t g = g0;
+        vuint8m1_t b = b0;
+
+        // Первые 16 элементов — первая строка.
+        // Следующие 16 элементов — вторая строка.
+        r = __riscv_vslideup_vx_u8m1(r, r1, 16, mcu_vl);
+        g = __riscv_vslideup_vx_u8m1(g, g1, 16, mcu_vl);
+        b = __riscv_vslideup_vx_u8m1(b, b1, 16, mcu_vl);
+
+        // Преобразуем все 32 пикселя RGB -> YCbCr.
+        vuint8m1_t y, cb, cr;
+
+        convert_RGB_block_to_YCC(
+            r, g, b,
+            &y, &cb, &cr
+        );
+
+        // Далее будем формировать:
+        // 1. Четыре Y-блока размером 8x8.
+        // 2. Блок Cb размером 8x8.
+        // 3. Блок Cr размером 8x8.
+        //
+        // Для Cb и Cr потребуется downsampling H2V2.
     }
 }

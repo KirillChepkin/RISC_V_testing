@@ -19,25 +19,22 @@ namespace rvv_jpge {
       int32 m_quantization_tables[2][64];
       void load_RGB_group(
         const uint8* pSrc,
+        size_t vl,
         vuint8m1_t* r_group,
         vuint8m1_t* g_group,
         vuint8m1_t* b_group
       );
-      void convert_RGB_block_to_YCC(
-        vuint8m1_t r_group,
-        vuint8m1_t g_group,
-        vuint8m1_t b_group,
+      void load_and_convert_RGB_group(
+        const uint8* pSrc,
         vuint8m1_t* y_group,
         vuint8m1_t* cb_group,
         vuint8m1_t* cr_group
       );
-      void jpeg_encoder::load_RGB_group(
-        const uint8* pSrc,
-        vuint8m1_t* r_group,
-        vuint8m1_t* g_group,
-        vuint8m1_t* b_group
-      ); 
       void process_mcu();
+      void process_mcu_row_pair(
+        const uint8* row0,
+        const uint8* row1
+      );
     public:
       void compute_quant_table(int32 *pDst, int32 *pSrc, int32 quality);
       void convert_RGB_block_to_YCC(
@@ -46,7 +43,6 @@ namespace rvv_jpge {
       void convert_RGB_block_to_Y(vuint8m1_t r_group, vuint8m1_t g_group, vuint8m1_t b_group, vuint8m1_t *y_group);
       void convert_Y_block_to_YCC(vuint8m1_t y_in_group, vuint8m1_t *y_out_group, vuint8m1_t *cb_group, vuint8m1_t *cr_group);
       };
-  
   class jpeg_compressor {
     private:
       vuint8m2_t subsample_block_H1V2(vuint8m2_t block, size_t y, size_t vl);
