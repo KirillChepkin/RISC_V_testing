@@ -61,6 +61,16 @@ namespace rvv_jpge {
         vuint8m2_t block,
         int32* result
       );
+      void process_mcu(
+        const uint8* mcu_src,
+        size_t src_stride,
+        int32* y1_result,
+        int32* y2_result,
+        int32* y3_result,
+        int32* y4_result,
+        int32* cb_result,
+        int32* cr_result
+      );
     public:
       void process_mcu_with_y_for_test(
         const uint8* mcu_src,

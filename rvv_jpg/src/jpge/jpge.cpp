@@ -185,4 +185,32 @@ namespace rvv_jpge {
         __riscv_vse32_v_i32m1(result + 48, s6, vl);
         __riscv_vse32_v_i32m1(result + 56, s7, vl);
     }
+    void jpeg_encoder::process_mcu(
+        const uint8* mcu_src,
+        size_t src_stride,
+        int32* y1_result,
+        int32* y2_result,
+        int32* y3_result,
+        int32* y4_result,
+        int32* cb_result,
+        int32* cr_result
+    ) {
+        // Получаем шесть исходных блоков после RGB -> YCbCr и H2V2 subsampling.
+        vuint8m2_t y1, y2, y3, y4, cb, cr;
+
+        process_mcu_blocks(
+            mcu_src,
+            src_stride,
+            &y1, &y2, &y3, &y4,
+            &cb, &cr
+        );
+
+        // Последовательно выполняем DCT для каждого блока.
+        transform_block(y1, y1_result);
+        transform_block(y2, y2_result);
+        transform_block(y3, y3_result);
+        transform_block(y4, y4_result);
+        transform_block(cb, cb_result);
+        transform_block(cr, cr_result);
+    }
 }
