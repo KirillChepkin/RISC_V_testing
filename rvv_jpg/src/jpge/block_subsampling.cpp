@@ -3,7 +3,7 @@
 #include "jpge.h"
 
 namespace rvv_jpge {
-    volatile unsigned int zero = 0;
+    const unsigned int zero = 0;
 
     vuint8m2_t jpeg_compressor::subsample_block_H1V2(vuint8m2_t block, size_t y, size_t vl) {
         vuint8m2_t indices = __riscv_vid_v_u8m2(vl);
