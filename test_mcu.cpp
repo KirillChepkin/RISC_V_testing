@@ -8,7 +8,7 @@
 
 namespace {
 
-using rvv_jpge::uint8;
+using uint8 = std::uint8_t;
 
 constexpr int MCU_WIDTH = 16;
 constexpr int MCU_HEIGHT = 16;
