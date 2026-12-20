@@ -123,7 +123,10 @@ namespace rvv_jpge {
 
     void jpeg_encoder::process_mcu_row_pair(
         const uint8* row0,
-        const uint8* row1
+        const uint8* row1,
+        size_t pair_index,
+        vuint8m2_t* cb_blocks,
+        vuint8m2_t* cr_blocks
     ) {
         // Загружаем по 16 пикселей из каждой строки.
         const size_t row_vl = __riscv_vsetvl_e8m1(16);
@@ -158,11 +161,31 @@ namespace rvv_jpge {
             &y, &cb, &cr
         );
 
-        // Далее будем формировать:
-        // 1. Четыре Y-блока размером 8x8.
-        // 2. Блок Cb размером 8x8.
-        // 3. Блок Cr размером 8x8.
-        //
-        // Для Cb и Cr потребуется downsampling H2V2.
+        // Выбираем блоки в зависимости от положения пары строк.
+        vuint8m2_t* cb_left;
+        vuint8m2_t* cb_right;
+
+        vuint8m2_t* cr_left;
+        vuint8m2_t* cr_right;
+
+        if (pair_index < 4) {
+            // Верхняя половина MCU.
+            cb_left  = &cb_blocks[0];
+            cb_right = &cb_blocks[1];
+
+            cr_left  = &cr_blocks[0];
+            cr_right = &cr_blocks[1];
+        } else {
+            // Нижняя половина MCU.
+            cb_left  = &cb_blocks[2];
+            cb_right = &cb_blocks[3];
+
+            cr_left  = &cr_blocks[2];
+            cr_right = &cr_blocks[3];
+        }
+
+        // Записываем полученные Cb и Cr в накопительные блоки.
+        insert_chroma_pair(cb, pair_index, cb_left, cb_right);
+        insert_chroma_pair(cr, pair_index, cr_left, cr_right);
     }
 }
