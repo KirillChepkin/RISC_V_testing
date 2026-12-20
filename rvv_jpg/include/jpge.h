@@ -52,6 +52,14 @@ namespace rvv_jpge {
         vuint8m2_t* cr_right
       );
     public:
+      void process_mcu_for_test(
+        const uint8* mcu_src,
+        size_t src_stride,
+        vuint8m2_t* cb_result,
+        vuint8m2_t* cr_result
+      ) {
+        process_mcu(mcu_src, src_stride, cb_result, cr_result);
+      }
       void compute_quant_table(int32 *pDst, int32 *pSrc, int32 quality);
       void convert_RGB_block_to_YCC(
         vuint8m1_t r_group, vuint8m1_t g_group, vuint8m1_t b_group,
