@@ -36,7 +36,12 @@ namespace rvv_jpge {
         vuint8m2_t* block_left,
         vuint8m2_t* block_right
       );
-      void process_mcu();
+      void process_mcu(
+        const uint8* mcu_src,
+        size_t src_stride,
+        vuint8m2_t* cb_result,
+        vuint8m2_t* cr_result
+      );
       void process_mcu_row_pair(
         const uint8* row0,
         const uint8* row1,

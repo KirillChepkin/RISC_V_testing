@@ -166,4 +166,65 @@ namespace rvv_jpge {
         insert_chroma_pair(cb, pair_index, cb_left, cb_right);
         insert_chroma_pair(cr, pair_index, cr_left, cr_right);
     }
+
+    void jpeg_encoder::process_mcu(
+        const uint8* mcu_src,
+        size_t src_stride,
+        vuint8m2_t* cb_result,
+        vuint8m2_t* cr_result
+    ) {
+        // Создаём четыре блока для Cb.
+        vuint8m2_t cb1 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cb2 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cb3 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cb4 = __riscv_vmv_v_x_u8m2(0, 64);
+
+        // Создаём четыре блока для Cr.
+        vuint8m2_t cr1 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cr2 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cr3 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cr4 = __riscv_vmv_v_x_u8m2(0, 64);
+
+        // Обрабатываем восемь пар строк MCU.
+        for (size_t pair_index = 0; pair_index < 8; ++pair_index) {
+
+            // Адреса двух строк текущей пары.
+            const uint8* row0 =
+                mcu_src + (pair_index * 2) * src_stride;
+
+            const uint8* row1 =
+                mcu_src + (pair_index * 2 + 1) * src_stride;
+
+            if (pair_index < 4) {
+                // Верхняя половина MCU.
+                process_mcu_row_pair(
+                    row0, row1, pair_index,
+                    &cb1, &cb2,
+                    &cr1, &cr2
+                );
+            }
+            else {
+                // Нижняя половина MCU.
+                process_mcu_row_pair(
+                    row0, row1, pair_index,
+                    &cb3, &cb4,
+                    &cr3, &cr4
+                );
+            }
+        }
+
+        // Объединяем четыре блока Cb в один блок 8x8.
+        jpeg_compressor compressor;
+
+        compressor.subsample_and_merge_H2V2(
+            cb1, cb2, cb3, cb4,
+            cb_result
+        );
+
+        // Объединяем четыре блока Cr в один блок 8x8.
+        compressor.subsample_and_merge_H2V2(
+            cr1, cr2, cr3, cr4,
+            cr_result
+        );
+    }
 }
