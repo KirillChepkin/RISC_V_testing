@@ -57,6 +57,17 @@ namespace rvv_jpge {
         vuint8m2_t* cb_result,
         vuint8m2_t* cr_result
       );
+      void transform_block(
+        vuint8m2_t block,
+        vint32m1_t& s0,
+        vint32m1_t& s1,
+        vint32m1_t& s2,
+        vint32m1_t& s3,
+        vint32m1_t& s4,
+        vint32m1_t& s5,
+        vint32m1_t& s6,
+        vint32m1_t& s7
+      );
     public:
       void process_mcu_with_y_for_test(
         const uint8* mcu_src,

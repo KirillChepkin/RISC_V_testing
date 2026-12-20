@@ -1,5 +1,6 @@
 #include <riscv_vector.h>
 #include "jpge.h"
+#include "jpge_register_only_forward_dct.h"
 
 namespace rvv_jpge {
     void jpeg_encoder::compute_quant_table(int32_t *pDst, int32_t *pSrc, int32_t quality) {
@@ -217,5 +218,43 @@ namespace rvv_jpge {
             cr1, cr2, cr3, cr4,
             cr_result
         );
+    }
+    void jpeg_encoder::transform_block(
+        vuint8m2_t block,
+        vint32m1_t& s0,
+        vint32m1_t& s1,
+        vint32m1_t& s2,
+        vint32m1_t& s3,
+        vint32m1_t& s4,
+        vint32m1_t& s5,
+        vint32m1_t& s6,
+        vint32m1_t& s7
+    ) {
+        // Сохраняем 64 пикселя исходного блока.
+        alignas(32) uint8_t pixels[64];
+
+        __riscv_vse8_v_u8m2(pixels, block, 64);
+
+        // Центрируем значения: [0, 255] -> [-128, 127].
+        alignas(32) int32_t centered[64];
+
+        for (size_t i = 0; i < 64; ++i) {
+            centered[i] = static_cast<int32_t>(pixels[i]) - 128;
+        }
+
+        // Загружаем восемь строк матрицы в RVV-регистры.
+        const size_t vl = __riscv_vsetvl_e32m1(8);
+
+        s0 = __riscv_vle32_v_i32m1(centered +  0, vl);
+        s1 = __riscv_vle32_v_i32m1(centered +  8, vl);
+        s2 = __riscv_vle32_v_i32m1(centered + 16, vl);
+        s3 = __riscv_vle32_v_i32m1(centered + 24, vl);
+        s4 = __riscv_vle32_v_i32m1(centered + 32, vl);
+        s5 = __riscv_vle32_v_i32m1(centered + 40, vl);
+        s6 = __riscv_vle32_v_i32m1(centered + 48, vl);
+        s7 = __riscv_vle32_v_i32m1(centered + 56, vl);
+
+        // Выполняем двумерное DCT.
+        DCT2D(s0, s1, s2, s3, s4, s5, s6, s7);
     }
 }
