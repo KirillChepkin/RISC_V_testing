@@ -16,10 +16,6 @@ namespace rvv_jpge {
   
   class jpeg_encoder {
     private:
-      struct dct_block {
-        vint32m1_t s0, s1, s2, s3;
-        vint32m1_t s4, s5, s6, s7;
-      };
       int32 m_quantization_tables[2][64];
       void load_RGB_group(
         const uint8* pSrc,
@@ -63,17 +59,7 @@ namespace rvv_jpge {
       );
       void transform_block(
         vuint8m2_t block,
-        dct_block& result
-      );
-      void process_mcu(
-        const uint8* mcu_src,
-        size_t src_stride,
-        dct_block& y1_result,
-        dct_block& y2_result,
-        dct_block& y3_result,
-        dct_block& y4_result,
-        dct_block& cb_result,
-        dct_block& cr_result
+        int32* result
       );
     public:
       void process_mcu_with_y_for_test(

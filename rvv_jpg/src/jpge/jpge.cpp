@@ -145,139 +145,44 @@ namespace rvv_jpge {
         insert_component_pair(cb, pair_index, cb_left, cb_right);
         insert_component_pair(cr, pair_index, cr_left, cr_right);
     }
-
     void jpeg_encoder::transform_block(
         vuint8m2_t block,
-        dct_block& result
+        int32* result
     ) {
-        // Сохраняем 64 пикселя исходного блока.
-        alignas(32) uint8_t pixels[64];
-
+        // Сохраняем 64 исходных пикселя.
+        alignas(32) uint8 pixels[64];
         __riscv_vse8_v_u8m2(pixels, block, 64);
 
         // Центрируем значения: [0, 255] -> [-128, 127].
-        alignas(32) int32_t centered[64];
+        alignas(32) int32 centered[64];
 
         for (size_t i = 0; i < 64; ++i) {
-            centered[i] = static_cast<int32_t>(pixels[i]) - 128;
+            centered[i] = static_cast<int32>(pixels[i]) - 128;
         }
 
-        // Загружаем восемь строк матрицы в поля структуры.
+        // Загружаем восемь строк матрицы в RVV-регистры.
         const size_t vl = __riscv_vsetvl_e32m1(8);
 
-        result.s0 = __riscv_vle32_v_i32m1(centered +  0, vl);
-        result.s1 = __riscv_vle32_v_i32m1(centered +  8, vl);
-        result.s2 = __riscv_vle32_v_i32m1(centered + 16, vl);
-        result.s3 = __riscv_vle32_v_i32m1(centered + 24, vl);
-        result.s4 = __riscv_vle32_v_i32m1(centered + 32, vl);
-        result.s5 = __riscv_vle32_v_i32m1(centered + 40, vl);
-        result.s6 = __riscv_vle32_v_i32m1(centered + 48, vl);
-        result.s7 = __riscv_vle32_v_i32m1(centered + 56, vl);
+        vint32m1_t s0 = __riscv_vle32_v_i32m1(centered +  0, vl);
+        vint32m1_t s1 = __riscv_vle32_v_i32m1(centered +  8, vl);
+        vint32m1_t s2 = __riscv_vle32_v_i32m1(centered + 16, vl);
+        vint32m1_t s3 = __riscv_vle32_v_i32m1(centered + 24, vl);
+        vint32m1_t s4 = __riscv_vle32_v_i32m1(centered + 32, vl);
+        vint32m1_t s5 = __riscv_vle32_v_i32m1(centered + 40, vl);
+        vint32m1_t s6 = __riscv_vle32_v_i32m1(centered + 48, vl);
+        vint32m1_t s7 = __riscv_vle32_v_i32m1(centered + 56, vl);
 
         // Выполняем двумерное DCT.
-        DCT2D(
-            result.s0, result.s1, result.s2, result.s3,
-            result.s4, result.s5, result.s6, result.s7
-        );
-    }
+        DCT2D(s0, s1, s2, s3, s4, s5, s6, s7);
 
-    void jpeg_encoder::process_mcu_blocks(
-        const uint8* mcu_src,
-        size_t src_stride,
-        vuint8m2_t* y1_result,
-        vuint8m2_t* y2_result,
-        vuint8m2_t* y3_result,
-        vuint8m2_t* y4_result,
-        vuint8m2_t* cb_result,
-        vuint8m2_t* cr_result
-    ) {
-        // Четыре блока Y.
-        vuint8m2_t y1 = __riscv_vmv_v_x_u8m2(0, 64);
-        vuint8m2_t y2 = __riscv_vmv_v_x_u8m2(0, 64);
-        vuint8m2_t y3 = __riscv_vmv_v_x_u8m2(0, 64);
-        vuint8m2_t y4 = __riscv_vmv_v_x_u8m2(0, 64);
-
-        // Четыре промежуточных блока Cb.
-        vuint8m2_t cb1 = __riscv_vmv_v_x_u8m2(0, 64);
-        vuint8m2_t cb2 = __riscv_vmv_v_x_u8m2(0, 64);
-        vuint8m2_t cb3 = __riscv_vmv_v_x_u8m2(0, 64);
-        vuint8m2_t cb4 = __riscv_vmv_v_x_u8m2(0, 64);
-
-        // Четыре промежуточных блока Cr.
-        vuint8m2_t cr1 = __riscv_vmv_v_x_u8m2(0, 64);
-        vuint8m2_t cr2 = __riscv_vmv_v_x_u8m2(0, 64);
-        vuint8m2_t cr3 = __riscv_vmv_v_x_u8m2(0, 64);
-        vuint8m2_t cr4 = __riscv_vmv_v_x_u8m2(0, 64);
-
-        for (size_t pair_index = 0; pair_index < 8; ++pair_index) {
-            const uint8* row0 =
-                mcu_src + (pair_index * 2) * src_stride;
-
-            const uint8* row1 =
-                mcu_src + (pair_index * 2 + 1) * src_stride;
-
-            if (pair_index < 4) {
-                process_mcu_row_pair(
-                    row0, row1, pair_index,
-                    &y1, &y2,
-                    &cb1, &cb2,
-                    &cr1, &cr2
-                );
-            }
-            else {
-                process_mcu_row_pair(
-                    row0, row1, pair_index,
-                    &y3, &y4,
-                    &cb3, &cb4,
-                    &cr3, &cr4
-                );
-            }
-        }
-
-        // Возвращаем четыре Y-блока отдельно.
-        *y1_result = y1;
-        *y2_result = y2;
-        *y3_result = y3;
-        *y4_result = y4;
-
-        jpeg_compressor compressor;
-
-        // Подвыборка и объединение Cb.
-        compressor.subsample_and_merge_H2V2(
-            cb1, cb2, cb3, cb4,
-            cb_result
-        );
-
-        // Подвыборка и объединение Cr.
-        compressor.subsample_and_merge_H2V2(
-            cr1, cr2, cr3, cr4,
-            cr_result
-        );
-    }
-    void jpeg_encoder::process_mcu(
-        const uint8* mcu_src,
-        size_t src_stride,
-        dct_block& y1_result,
-        dct_block& y2_result,
-        dct_block& y3_result,
-        dct_block& y4_result,
-        dct_block& cb_result,
-        dct_block& cr_result
-    ) {
-        // Получаем шесть исходных блоков после RGB -> YCbCr и subsampling.
-        vuint8m2_t y1, y2, y3, y4, cb, cr;
-
-        process_mcu_blocks(
-            mcu_src, src_stride,
-            &y1, &y2, &y3, &y4, &cb, &cr
-        );
-
-        // Выполняем DCT для каждого блока.
-        transform_block(y1, y1_result);
-        transform_block(y2, y2_result);
-        transform_block(y3, y3_result);
-        transform_block(y4, y4_result);
-        transform_block(cb, cb_result);
-        transform_block(cr, cr_result);
+        // Временно сохраняем результат для проверки.
+        __riscv_vse32_v_i32m1(result +  0, s0, vl);
+        __riscv_vse32_v_i32m1(result +  8, s1, vl);
+        __riscv_vse32_v_i32m1(result + 16, s2, vl);
+        __riscv_vse32_v_i32m1(result + 24, s3, vl);
+        __riscv_vse32_v_i32m1(result + 32, s4, vl);
+        __riscv_vse32_v_i32m1(result + 40, s5, vl);
+        __riscv_vse32_v_i32m1(result + 48, s6, vl);
+        __riscv_vse32_v_i32m1(result + 56, s7, vl);
     }
 }
