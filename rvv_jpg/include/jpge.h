@@ -1,8 +1,8 @@
 #include <riscv_vector.h>
 #include <cstdint>
 
-#ifndef JPEG_ENCODER_H
-#define JPEG_ENCODER_H
+#ifndef RVV_JPEG_ENCODER_H
+#define RVV_JPEG_ENCODER_H
 
 
 using uint8  = std::uint8_t;
