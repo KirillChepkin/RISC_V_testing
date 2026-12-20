@@ -7,7 +7,10 @@
 #include <cstdio>
 
 #include "jpge.h"
-#include "jpge_internal_modules.h"
+
+namespace jpge {
+    void DCT2D(std::int32_t* p);
+}
 
 namespace {
 

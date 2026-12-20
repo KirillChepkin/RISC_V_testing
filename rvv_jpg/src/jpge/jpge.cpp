@@ -145,6 +145,79 @@ namespace rvv_jpge {
         insert_component_pair(cb, pair_index, cb_left, cb_right);
         insert_component_pair(cr, pair_index, cr_left, cr_right);
     }
+    void jpeg_encoder::process_mcu_blocks(
+        const uint8* mcu_src,
+        size_t src_stride,
+        vuint8m2_t* y1_result,
+        vuint8m2_t* y2_result,
+        vuint8m2_t* y3_result,
+        vuint8m2_t* y4_result,
+        vuint8m2_t* cb_result,
+        vuint8m2_t* cr_result
+    ) {
+        // Четыре блока Y.
+        vuint8m2_t y1 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t y2 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t y3 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t y4 = __riscv_vmv_v_x_u8m2(0, 64);
+
+        // Четыре промежуточных блока Cb.
+        vuint8m2_t cb1 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cb2 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cb3 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cb4 = __riscv_vmv_v_x_u8m2(0, 64);
+
+        // Четыре промежуточных блока Cr.
+        vuint8m2_t cr1 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cr2 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cr3 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t cr4 = __riscv_vmv_v_x_u8m2(0, 64);
+
+        for (size_t pair_index = 0; pair_index < 8; ++pair_index) {
+            const uint8* row0 =
+                mcu_src + (pair_index * 2) * src_stride;
+
+            const uint8* row1 =
+                mcu_src + (pair_index * 2 + 1) * src_stride;
+
+            if (pair_index < 4) {
+                process_mcu_row_pair(
+                    row0, row1, pair_index,
+                    &y1, &y2,
+                    &cb1, &cb2,
+                    &cr1, &cr2
+                );
+            }
+            else {
+                process_mcu_row_pair(
+                    row0, row1, pair_index,
+                    &y3, &y4,
+                    &cb3, &cb4,
+                    &cr3, &cr4
+                );
+            }
+        }
+
+        // Возвращаем четыре Y-блока отдельно.
+        *y1_result = y1;
+        *y2_result = y2;
+        *y3_result = y3;
+        *y4_result = y4;
+
+        jpeg_compressor compressor;
+
+        // Подвыборка и объединение Cb.
+        compressor.subsample_and_merge_H2V2(
+            cb1, cb2, cb3, cb4,
+            cb_result
+        );
+
+        // Подвыборка и объединение Cr.
+        compressor.subsample_and_merge_H2V2(
+            cr1, cr2, cr3, cr4,
+            cr_result
+        );
+    }
     void jpeg_encoder::transform_block(
         vuint8m2_t block,
         int32* result
