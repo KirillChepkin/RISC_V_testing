@@ -146,7 +146,42 @@ namespace rvv_jpge {
         insert_component_pair(cr, pair_index, cr_left, cr_right);
     }
 
-    void jpeg_encoder::process_mcu(
+    void jpeg_encoder::transform_block(
+        vuint8m2_t block,
+        dct_block& result
+    ) {
+        // Сохраняем 64 пикселя исходного блока.
+        alignas(32) uint8_t pixels[64];
+
+        __riscv_vse8_v_u8m2(pixels, block, 64);
+
+        // Центрируем значения: [0, 255] -> [-128, 127].
+        alignas(32) int32_t centered[64];
+
+        for (size_t i = 0; i < 64; ++i) {
+            centered[i] = static_cast<int32_t>(pixels[i]) - 128;
+        }
+
+        // Загружаем восемь строк матрицы в поля структуры.
+        const size_t vl = __riscv_vsetvl_e32m1(8);
+
+        result.s0 = __riscv_vle32_v_i32m1(centered +  0, vl);
+        result.s1 = __riscv_vle32_v_i32m1(centered +  8, vl);
+        result.s2 = __riscv_vle32_v_i32m1(centered + 16, vl);
+        result.s3 = __riscv_vle32_v_i32m1(centered + 24, vl);
+        result.s4 = __riscv_vle32_v_i32m1(centered + 32, vl);
+        result.s5 = __riscv_vle32_v_i32m1(centered + 40, vl);
+        result.s6 = __riscv_vle32_v_i32m1(centered + 48, vl);
+        result.s7 = __riscv_vle32_v_i32m1(centered + 56, vl);
+
+        // Выполняем двумерное DCT.
+        DCT2D(
+            result.s0, result.s1, result.s2, result.s3,
+            result.s4, result.s5, result.s6, result.s7
+        );
+    }
+
+    void jpeg_encoder::process_mcu_blocks(
         const uint8* mcu_src,
         size_t src_stride,
         vuint8m2_t* y1_result,
@@ -219,42 +254,30 @@ namespace rvv_jpge {
             cr_result
         );
     }
-    void jpeg_encoder::transform_block(
-        vuint8m2_t block,
-        vint32m1_t& s0,
-        vint32m1_t& s1,
-        vint32m1_t& s2,
-        vint32m1_t& s3,
-        vint32m1_t& s4,
-        vint32m1_t& s5,
-        vint32m1_t& s6,
-        vint32m1_t& s7
+    void jpeg_encoder::process_mcu(
+        const uint8* mcu_src,
+        size_t src_stride,
+        dct_block& y1_result,
+        dct_block& y2_result,
+        dct_block& y3_result,
+        dct_block& y4_result,
+        dct_block& cb_result,
+        dct_block& cr_result
     ) {
-        // Сохраняем 64 пикселя исходного блока.
-        alignas(32) uint8_t pixels[64];
+        // Получаем шесть исходных блоков после RGB -> YCbCr и subsampling.
+        vuint8m2_t y1, y2, y3, y4, cb, cr;
 
-        __riscv_vse8_v_u8m2(pixels, block, 64);
+        process_mcu_blocks(
+            mcu_src, src_stride,
+            &y1, &y2, &y3, &y4, &cb, &cr
+        );
 
-        // Центрируем значения: [0, 255] -> [-128, 127].
-        alignas(32) int32_t centered[64];
-
-        for (size_t i = 0; i < 64; ++i) {
-            centered[i] = static_cast<int32_t>(pixels[i]) - 128;
-        }
-
-        // Загружаем восемь строк матрицы в RVV-регистры.
-        const size_t vl = __riscv_vsetvl_e32m1(8);
-
-        s0 = __riscv_vle32_v_i32m1(centered +  0, vl);
-        s1 = __riscv_vle32_v_i32m1(centered +  8, vl);
-        s2 = __riscv_vle32_v_i32m1(centered + 16, vl);
-        s3 = __riscv_vle32_v_i32m1(centered + 24, vl);
-        s4 = __riscv_vle32_v_i32m1(centered + 32, vl);
-        s5 = __riscv_vle32_v_i32m1(centered + 40, vl);
-        s6 = __riscv_vle32_v_i32m1(centered + 48, vl);
-        s7 = __riscv_vle32_v_i32m1(centered + 56, vl);
-
-        // Выполняем двумерное DCT.
-        DCT2D(s0, s1, s2, s3, s4, s5, s6, s7);
+        // Выполняем DCT для каждого блока.
+        transform_block(y1, y1_result);
+        transform_block(y2, y2_result);
+        transform_block(y3, y3_result);
+        transform_block(y4, y4_result);
+        transform_block(cb, cb_result);
+        transform_block(cr, cr_result);
     }
 }

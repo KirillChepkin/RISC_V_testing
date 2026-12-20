@@ -16,6 +16,10 @@ namespace rvv_jpge {
   
   class jpeg_encoder {
     private:
+      struct dct_block {
+        vint32m1_t s0, s1, s2, s3;
+        vint32m1_t s4, s5, s6, s7;
+      };
       int32 m_quantization_tables[2][64];
       void load_RGB_group(
         const uint8* pSrc,
@@ -47,7 +51,7 @@ namespace rvv_jpge {
           vuint8m2_t* cr_left,
           vuint8m2_t* cr_right
       );
-      void process_mcu(
+      void process_mcu_blocks(
         const uint8* mcu_src,
         size_t src_stride,
         vuint8m2_t* y1_result,
@@ -59,14 +63,17 @@ namespace rvv_jpge {
       );
       void transform_block(
         vuint8m2_t block,
-        vint32m1_t& s0,
-        vint32m1_t& s1,
-        vint32m1_t& s2,
-        vint32m1_t& s3,
-        vint32m1_t& s4,
-        vint32m1_t& s5,
-        vint32m1_t& s6,
-        vint32m1_t& s7
+        dct_block& result
+      );
+      void process_mcu(
+        const uint8* mcu_src,
+        size_t src_stride,
+        dct_block& y1_result,
+        dct_block& y2_result,
+        dct_block& y3_result,
+        dct_block& y4_result,
+        dct_block& cb_result,
+        dct_block& cr_result
       );
     public:
       void process_mcu_with_y_for_test(
@@ -79,7 +86,7 @@ namespace rvv_jpge {
         vuint8m2_t* cb_result,
         vuint8m2_t* cr_result
       ) {
-        process_mcu(
+        process_mcu_blocks(
           mcu_src, src_stride,
           y1_result, y2_result, y3_result, y4_result,
           cb_result, cr_result
