@@ -41,8 +41,10 @@ namespace rvv_jpge {
         const uint8* row0,
         const uint8* row1,
         size_t pair_index,
-        vuint8m2_t* cb_blocks,
-        vuint8m2_t* cr_blocks
+        vuint8m2_t* cb_left,
+        vuint8m2_t* cb_right,
+        vuint8m2_t* cr_left,
+        vuint8m2_t* cr_right
       );
     public:
       void compute_quant_table(int32 *pDst, int32 *pSrc, int32 quality);
