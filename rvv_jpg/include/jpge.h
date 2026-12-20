@@ -88,6 +88,22 @@ namespace rvv_jpge {
           cb_result, cr_result
         );
       }
+      void process_mcu_with_dct_for_test(
+        const uint8* mcu_src,
+        size_t src_stride,
+        int32* y1_result,
+        int32* y2_result,
+        int32* y3_result,
+        int32* y4_result,
+        int32* cb_result,
+        int32* cr_result
+      ) {
+        process_mcu(
+          mcu_src, src_stride,
+          y1_result, y2_result, y3_result, y4_result,
+          cb_result, cr_result
+        );
+      }
       void compute_quant_table(int32 *pDst, int32 *pSrc, int32 quality);
       void convert_RGB_block_to_YCC(
         vuint8m1_t r_group, vuint8m1_t g_group, vuint8m1_t b_group,
