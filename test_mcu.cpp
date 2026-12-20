@@ -38,13 +38,21 @@ uint8 clamp_to_byte(int value)
     return static_cast<uint8>(value);
 }
 
-// Scalar reference: same fixed-point RGB -> YCbCr formula as
-// reference/src/jpge/jpge_color_transform.cpp.
-void rgb_to_ycbcr(const uint8* rgb, uint8& cb, uint8& cr)
+// Scalar reference: fixed-point RGB -> YCbCr conversion.
+void rgb_to_ycbcr(
+    const uint8* rgb,
+    uint8& y,
+    uint8& cb,
+    uint8& cr
+)
 {
     const int r = rgb[0];
     const int g = rgb[1];
     const int b = rgb[2];
+
+    y = clamp_to_byte(
+        (r * YR + g * YG + b * YB + 32768) >> 16
+    );
 
     cb = clamp_to_byte(
         128 + ((r * CB_R + g * CB_G + b * CB_B + 32768) >> 16)
@@ -58,7 +66,7 @@ void rgb_to_ycbcr(const uint8* rgb, uint8& cb, uint8& cr)
 void make_input(uint8* rgb)
 {
     // Deterministic non-uniform pattern: neighboring pixels have
-    // different colors, so both conversion and subsampling are exercised.
+    // different colors, so conversion and subsampling are exercised.
     for (int y = 0; y < MCU_HEIGHT; ++y) {
         for (int x = 0; x < MCU_WIDTH; ++x) {
             uint8* pixel = rgb + (y * MCU_WIDTH + x) * RGB_CHANNELS;
@@ -72,14 +80,19 @@ void make_input(uint8* rgb)
 
 void make_scalar_reference(
     const uint8* rgb,
+    uint8* expected_y1,
+    uint8* expected_y2,
+    uint8* expected_y3,
+    uint8* expected_y4,
     uint8* expected_cb,
     uint8* expected_cr
 )
 {
+    uint8 y_pixels[MCU_HEIGHT][MCU_WIDTH];
     uint8 cb_pixels[MCU_HEIGHT][MCU_WIDTH];
     uint8 cr_pixels[MCU_HEIGHT][MCU_WIDTH];
 
-    // First perform RGB -> YCbCr independently for all 256 pixels.
+    // Convert all 256 source pixels independently.
     for (int y = 0; y < MCU_HEIGHT; ++y) {
         for (int x = 0; x < MCU_WIDTH; ++x) {
             const uint8* pixel =
@@ -87,15 +100,30 @@ void make_scalar_reference(
 
             rgb_to_ycbcr(
                 pixel,
+                y_pixels[y][x],
                 cb_pixels[y][x],
                 cr_pixels[y][x]
             );
         }
     }
 
-    // Scalar H2V2 reference, following load_block_16_8():
-    // average each 2x2 group. Its rounding bias alternates 0, 2
-    // horizontally and changes phase on every output row.
+    // Y is not subsampled. Split the 16x16 component plane into
+    // four 8x8 blocks in MCU order: top-left, top-right,
+    // bottom-left, bottom-right.
+    for (int y = 0; y < 8; ++y) {
+        for (int x = 0; x < 8; ++x) {
+            const int index = y * 8 + x;
+
+            expected_y1[index] = y_pixels[y][x];
+            expected_y2[index] = y_pixels[y][x + 8];
+            expected_y3[index] = y_pixels[y + 8][x];
+            expected_y4[index] = y_pixels[y + 8][x + 8];
+        }
+    }
+
+    // Scalar H2V2 reference: average each 2x2 group.
+    // The rounding bias alternates 0, 2 horizontally and changes
+    // phase on every output row, matching the scalar implementation.
     for (int y = 0; y < 8; ++y) {
         for (int x = 0; x < 8; ++x) {
             const int bias = ((x + y) % 2 == 0) ? 0 : 2;
@@ -176,17 +204,40 @@ int main()
 {
     uint8 rgb[MCU_WIDTH * MCU_HEIGHT * RGB_CHANNELS];
 
+    uint8 expected_y1[BLOCK_SIZE];
+    uint8 expected_y2[BLOCK_SIZE];
+    uint8 expected_y3[BLOCK_SIZE];
+    uint8 expected_y4[BLOCK_SIZE];
     uint8 expected_cb[BLOCK_SIZE];
     uint8 expected_cr[BLOCK_SIZE];
 
+    uint8 actual_y1[BLOCK_SIZE];
+    uint8 actual_y2[BLOCK_SIZE];
+    uint8 actual_y3[BLOCK_SIZE];
+    uint8 actual_y4[BLOCK_SIZE];
     uint8 actual_cb[BLOCK_SIZE];
     uint8 actual_cr[BLOCK_SIZE];
 
     make_input(rgb);
-    make_scalar_reference(rgb, expected_cb, expected_cr);
+
+    make_scalar_reference(
+        rgb,
+        expected_y1,
+        expected_y2,
+        expected_y3,
+        expected_y4,
+        expected_cb,
+        expected_cr
+    );
 
     rvv_jpge::jpeg_encoder encoder;
 
+    // Keep RVV values as separate variables; do not make an array
+    // of sizeless RVV vector types.
+    vuint8m2_t y1_vector;
+    vuint8m2_t y2_vector;
+    vuint8m2_t y3_vector;
+    vuint8m2_t y4_vector;
     vuint8m2_t cb_vector;
     vuint8m2_t cr_vector;
 
@@ -203,27 +254,41 @@ int main()
 
     // The source is one tightly packed 16x16 RGB MCU.
     // Each source row occupies 16 * 3 = 48 bytes.
-    encoder.process_mcu_for_test(
+    encoder.process_mcu_with_y_for_test(
         rgb,
         MCU_WIDTH * RGB_CHANNELS,
+        &y1_vector,
+        &y2_vector,
+        &y3_vector,
+        &y4_vector,
         &cb_vector,
         &cr_vector
     );
 
+    __riscv_vse8_v_u8m2(actual_y1, y1_vector, vl);
+    __riscv_vse8_v_u8m2(actual_y2, y2_vector, vl);
+    __riscv_vse8_v_u8m2(actual_y3, y3_vector, vl);
+    __riscv_vse8_v_u8m2(actual_y4, y4_vector, vl);
     __riscv_vse8_v_u8m2(actual_cb, cb_vector, vl);
     __riscv_vse8_v_u8m2(actual_cr, cr_vector, vl);
 
-    const int cb_mismatches =
-        compare_blocks("Cb", actual_cb, expected_cb);
+    int total_mismatches = 0;
 
-    const int cr_mismatches =
-        compare_blocks("Cr", actual_cr, expected_cr);
+    total_mismatches += compare_blocks("Y1", actual_y1, expected_y1);
+    total_mismatches += compare_blocks("Y2", actual_y2, expected_y2);
+    total_mismatches += compare_blocks("Y3", actual_y3, expected_y3);
+    total_mismatches += compare_blocks("Y4", actual_y4, expected_y4);
+    total_mismatches += compare_blocks("Cb", actual_cb, expected_cb);
+    total_mismatches += compare_blocks("Cr", actual_cr, expected_cr);
 
-    if (cb_mismatches == 0 && cr_mismatches == 0) {
-        std::puts("PASS: RVV MCU chroma matches the scalar reference.");
+    if (total_mismatches == 0) {
+        std::puts("PASS: all six RVV MCU blocks match the scalar reference.");
         return 0;
     }
 
-    std::puts("FAIL: RVV MCU chroma differs from the scalar reference.");
+    std::printf(
+        "FAIL: %d mismatches across the six MCU blocks.\n",
+        total_mismatches
+    );
     return 1;
 }

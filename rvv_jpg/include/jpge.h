@@ -30,35 +30,49 @@ namespace rvv_jpge {
         vuint8m1_t* cb_group,
         vuint8m1_t* cr_group
       );
-      void insert_chroma_pair(
-        vuint8m1_t chroma,
+      void insert_component_pair(
+        vuint8m1_t component,
         size_t pair_index,
         vuint8m2_t* block_left,
         vuint8m2_t* block_right
       );
+      void process_mcu_row_pair(
+          const uint8* row0,
+          const uint8* row1,
+          size_t pair_index,
+          vuint8m2_t* y_left,
+          vuint8m2_t* y_right,
+          vuint8m2_t* cb_left,
+          vuint8m2_t* cb_right,
+          vuint8m2_t* cr_left,
+          vuint8m2_t* cr_right
+      );
       void process_mcu(
         const uint8* mcu_src,
         size_t src_stride,
+        vuint8m2_t* y1_result,
+        vuint8m2_t* y2_result,
+        vuint8m2_t* y3_result,
+        vuint8m2_t* y4_result,
         vuint8m2_t* cb_result,
         vuint8m2_t* cr_result
       );
-      void process_mcu_row_pair(
-        const uint8* row0,
-        const uint8* row1,
-        size_t pair_index,
-        vuint8m2_t* cb_left,
-        vuint8m2_t* cb_right,
-        vuint8m2_t* cr_left,
-        vuint8m2_t* cr_right
-      );
     public:
-      void process_mcu_for_test(
+      void process_mcu_with_y_for_test(
         const uint8* mcu_src,
         size_t src_stride,
+        vuint8m2_t* y1_result,
+        vuint8m2_t* y2_result,
+        vuint8m2_t* y3_result,
+        vuint8m2_t* y4_result,
         vuint8m2_t* cb_result,
         vuint8m2_t* cr_result
       ) {
-        process_mcu(mcu_src, src_stride, cb_result, cr_result);
+        process_mcu(
+          mcu_src, src_stride,
+          y1_result, y2_result, y3_result, y4_result,
+          cb_result, cr_result
+        );
       }
       void compute_quant_table(int32 *pDst, int32 *pSrc, int32 quality);
       void convert_RGB_block_to_YCC(

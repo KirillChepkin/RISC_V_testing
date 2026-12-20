@@ -51,32 +51,27 @@ namespace rvv_jpge {
         );
     }
 
-    void jpeg_encoder::insert_chroma_pair(
-        vuint8m1_t chroma,
+    void jpeg_encoder::insert_component_pair(
+        vuint8m1_t component,
         size_t pair_index,
         vuint8m2_t* block_left,
         vuint8m2_t* block_right
     ) {
-        // Номер пары внутри соответствующего блока: 0, 1, 2 или 3.
         const size_t local_pair = pair_index % 4;
-
-        // Смещение первой из двух строк в блоке 8x8.
         const size_t offset = local_pair * 16;
 
-        // Извлекаем четыре фрагмента по 8 элементов.
         vuint8m1_t left_row0 =
-            __riscv_vslidedown_vx_u8m1(chroma, 0, 8);
+            __riscv_vslidedown_vx_u8m1(component, 0, 8);
 
         vuint8m1_t right_row0 =
-            __riscv_vslidedown_vx_u8m1(chroma, 8, 8);
+            __riscv_vslidedown_vx_u8m1(component, 8, 8);
 
         vuint8m1_t left_row1 =
-            __riscv_vslidedown_vx_u8m1(chroma, 16, 8);
+            __riscv_vslidedown_vx_u8m1(component, 16, 8);
 
         vuint8m1_t right_row1 =
-            __riscv_vslidedown_vx_u8m1(chroma, 24, 8);
+            __riscv_vslidedown_vx_u8m1(component, 24, 8);
 
-        // Расширяем LMUL: m1 -> m2.
         vuint8m2_t left0_m2 =
             __riscv_vlmul_ext_v_u8m1_u8m2(left_row0);
 
@@ -89,34 +84,20 @@ namespace rvv_jpge {
         vuint8m2_t right1_m2 =
             __riscv_vlmul_ext_v_u8m1_u8m2(right_row1);
 
-        // Записываем первую строку пары.
         *block_left = __riscv_vslideup_vx_u8m2(
-            *block_left,
-            left0_m2,
-            offset,
-            offset + 8
+            *block_left, left0_m2, offset, offset + 8
         );
 
         *block_right = __riscv_vslideup_vx_u8m2(
-            *block_right,
-            right0_m2,
-            offset,
-            offset + 8
+            *block_right, right0_m2, offset, offset + 8
         );
 
-        // Записываем вторую строку пары.
         *block_left = __riscv_vslideup_vx_u8m2(
-            *block_left,
-            left1_m2,
-            offset + 8,
-            offset + 16
+            *block_left, left1_m2, offset + 8, offset + 16
         );
 
         *block_right = __riscv_vslideup_vx_u8m2(
-            *block_right,
-            right1_m2,
-            offset + 8,
-            offset + 16
+            *block_right, right1_m2, offset + 8, offset + 16
         );
     }
 
@@ -124,37 +105,31 @@ namespace rvv_jpge {
         const uint8* row0,
         const uint8* row1,
         size_t pair_index,
+        vuint8m2_t* y_left,
+        vuint8m2_t* y_right,
         vuint8m2_t* cb_left,
         vuint8m2_t* cb_right,
         vuint8m2_t* cr_left,
         vuint8m2_t* cr_right
     ) {
-        // Загружаем по 16 пикселей из каждой строки.
         const size_t row_vl = __riscv_vsetvl_e8m1(16);
 
-        // RGB первой строки.
         vuint8m1_t r0, g0, b0;
-
-        // RGB второй строки.
         vuint8m1_t r1, g1, b1;
 
         load_RGB_group(row0, row_vl, &r0, &g0, &b0);
         load_RGB_group(row1, row_vl, &r1, &g1, &b1);
 
-        // Создаём векторы для объединённых 32 пикселей.
         const size_t mcu_vl = __riscv_vsetvl_e8m1(32);
 
         vuint8m1_t r = r0;
         vuint8m1_t g = g0;
         vuint8m1_t b = b0;
 
-        // Первые 16 элементов — первая строка.
-        // Следующие 16 элементов — вторая строка.
         r = __riscv_vslideup_vx_u8m1(r, r1, 16, mcu_vl);
         g = __riscv_vslideup_vx_u8m1(g, g1, 16, mcu_vl);
         b = __riscv_vslideup_vx_u8m1(b, b1, 16, mcu_vl);
 
-        // Преобразуем все 32 пикселя RGB -> YCbCr.
         vuint8m1_t y, cb, cr;
 
         convert_RGB_block_to_YCC(
@@ -162,33 +137,43 @@ namespace rvv_jpge {
             &y, &cb, &cr
         );
 
-        // Записываем полученные Cb и Cr в накопительные блоки.
-        insert_chroma_pair(cb, pair_index, cb_left, cb_right);
-        insert_chroma_pair(cr, pair_index, cr_left, cr_right);
+        // Y — без подвыборки, сохраняем все пиксели.
+        insert_component_pair(y, pair_index, y_left, y_right);
+
+        // Cb и Cr пока только накапливаем.
+        insert_component_pair(cb, pair_index, cb_left, cb_right);
+        insert_component_pair(cr, pair_index, cr_left, cr_right);
     }
 
     void jpeg_encoder::process_mcu(
         const uint8* mcu_src,
         size_t src_stride,
+        vuint8m2_t* y1_result,
+        vuint8m2_t* y2_result,
+        vuint8m2_t* y3_result,
+        vuint8m2_t* y4_result,
         vuint8m2_t* cb_result,
         vuint8m2_t* cr_result
     ) {
-        // Создаём четыре блока для Cb.
+        // Четыре блока Y.
+        vuint8m2_t y1 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t y2 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t y3 = __riscv_vmv_v_x_u8m2(0, 64);
+        vuint8m2_t y4 = __riscv_vmv_v_x_u8m2(0, 64);
+
+        // Четыре промежуточных блока Cb.
         vuint8m2_t cb1 = __riscv_vmv_v_x_u8m2(0, 64);
         vuint8m2_t cb2 = __riscv_vmv_v_x_u8m2(0, 64);
         vuint8m2_t cb3 = __riscv_vmv_v_x_u8m2(0, 64);
         vuint8m2_t cb4 = __riscv_vmv_v_x_u8m2(0, 64);
 
-        // Создаём четыре блока для Cr.
+        // Четыре промежуточных блока Cr.
         vuint8m2_t cr1 = __riscv_vmv_v_x_u8m2(0, 64);
         vuint8m2_t cr2 = __riscv_vmv_v_x_u8m2(0, 64);
         vuint8m2_t cr3 = __riscv_vmv_v_x_u8m2(0, 64);
         vuint8m2_t cr4 = __riscv_vmv_v_x_u8m2(0, 64);
 
-        // Обрабатываем восемь пар строк MCU.
         for (size_t pair_index = 0; pair_index < 8; ++pair_index) {
-
-            // Адреса двух строк текущей пары.
             const uint8* row0 =
                 mcu_src + (pair_index * 2) * src_stride;
 
@@ -196,32 +181,38 @@ namespace rvv_jpge {
                 mcu_src + (pair_index * 2 + 1) * src_stride;
 
             if (pair_index < 4) {
-                // Верхняя половина MCU.
                 process_mcu_row_pair(
                     row0, row1, pair_index,
+                    &y1, &y2,
                     &cb1, &cb2,
                     &cr1, &cr2
                 );
             }
             else {
-                // Нижняя половина MCU.
                 process_mcu_row_pair(
                     row0, row1, pair_index,
+                    &y3, &y4,
                     &cb3, &cb4,
                     &cr3, &cr4
                 );
             }
         }
 
-        // Объединяем четыре блока Cb в один блок 8x8.
+        // Возвращаем четыре Y-блока отдельно.
+        *y1_result = y1;
+        *y2_result = y2;
+        *y3_result = y3;
+        *y4_result = y4;
+
         jpeg_compressor compressor;
 
+        // Подвыборка и объединение Cb.
         compressor.subsample_and_merge_H2V2(
             cb1, cb2, cb3, cb4,
             cb_result
         );
 
-        // Объединяем четыре блока Cr в один блок 8x8.
+        // Подвыборка и объединение Cr.
         compressor.subsample_and_merge_H2V2(
             cr1, cr2, cr3, cr4,
             cr_result
