@@ -300,11 +300,11 @@ void run_block_subsampling_tests() {
     test_h2v2_placement();
     test_h2v2_every_pixel();
     test_h2v2_random();
-    // test_h1v2_constants();
-    // test_h1v2_rounding();
-    // test_h1v2_placement();
-    // test_h1v2_every_pixel();
-    // test_h1v2_random();
+    test_h1v2_constants();
+    test_h1v2_rounding();
+    test_h1v2_placement();
+    test_h1v2_every_pixel();
+    test_h1v2_random();
     test_repeatable();
 }
 
