@@ -35,7 +35,7 @@ void test_H1V2() {
 
     vuint8m2_t result;
 
-    rvv_jpge::jpeg_compressor compressor;
+    rvv_jpge::jpeg_encoder compressor;
     compressor.subsample_and_merge_H1V2(block1, block2, &result);
 
     __riscv_vse8_v_u8m2(actual.data(), result, 64);
@@ -96,7 +96,7 @@ void test_H2V1() {
 
     vuint8m2_t result;
 
-    rvv_jpge::jpeg_compressor compressor;
+    rvv_jpge::jpeg_encoder compressor;
 
     compressor.subsample_and_merge_H2V1(
         block1, block2, &result
@@ -187,7 +187,7 @@ void test_H2V2() {
 
     vuint8m2_t result;
 
-    rvv_jpge::jpeg_compressor compressor;
+    rvv_jpge::jpeg_encoder compressor;
 
     compressor.subsample_and_merge_H2V2(
         block1, block2, block3, block4, &result
