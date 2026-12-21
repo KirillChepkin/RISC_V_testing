@@ -72,6 +72,7 @@ namespace rvv_jpge {
 
         vuint16m2_t res = __riscv_vadd_vv_u16m2(up, down, vl);
 
+        // first fix - replaced six following lines.
         // vuint16m2_t bias = __riscv_vid_v_u16m2(vl);
         // bias = __riscv_vadd_vx_u16m2(bias, y & 1, vl);
         // bias = __riscv_vand_vx_u16m2(bias, 1, vl);
@@ -80,7 +81,10 @@ namespace rvv_jpge {
         // res = __riscv_vadd_vv_u16m2(res, bias, vl);
         // res = __riscv_vsrl_vx_u16m2(res, 2, vl);
 
-        res = __riscv_vadd_vx_u16m2(res, 2, vl);
+        // second fix - replaced the following two lines.
+        // res = __riscv_vadd_vx_u16m2(res, 2, vl);
+        // res = __riscv_vsrl_vx_u16m2(res, 2, vl);
+
         res = __riscv_vsrl_vx_u16m2(res, 2, vl);
         
         vuint8m1_t res_8 = __riscv_vnclipu_wx_u8m1(res, zero, vl);
