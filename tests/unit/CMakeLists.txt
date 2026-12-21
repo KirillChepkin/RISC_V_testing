@@ -1,17 +1,17 @@
-add_executable(
-    unit_tests
-    test_jpge_color_transform.cpp
-)
+# add_executable(
+#     unit_tests
+#     test_jpge_color_transform.cpp
+# )
 
 # target_link_libraries(
 #     unit_tests PRIVATE
 #     rvv_jpge
 # )
 
-add_test(
-    NAME jpge_color_transform
-    COMMAND unit_tests
-)
+# add_test(
+#     NAME jpge_color_transform
+#     COMMAND unit_tests
+# )
 
 
 # Scalar, vector and register-only DCT comparison.
@@ -152,30 +152,30 @@ add_test(
     COMMAND unit_tests color
 )
 
-add_test(
-    NAME jpge_forward_dct
-    COMMAND unit_tests dct
-)
+# add_test(
+#     NAME jpge_forward_dct
+#     COMMAND unit_tests dct
+# )
 
-add_test(
-    NAME jpge_quant_table
-    COMMAND unit_tests quant
-)
+# add_test(
+#     NAME jpge_quant_table
+#     COMMAND unit_tests quant
+# )
 
-add_test(
-    NAME jpge_register_only_forward_dct
-    COMMAND unit_tests dct_regs
-)
+# add_test(
+#     NAME jpge_register_only_forward_dct
+#     COMMAND unit_tests dct_regs
+# )
 
-add_test(
-    NAME jpge_block_color_transform
-    COMMAND unit_tests_block_color
-)
+# add_test(
+#     NAME jpge_block_color_transform
+#     COMMAND unit_tests_block_color
+# )
 
-add_test(
-    NAME jpge_block_subsampling
-    COMMAND unit_tests_block_subsampling
-)
+# add_test(
+#     NAME jpge_block_subsampling
+#     COMMAND unit_tests_block_subsampling
+# )
 
 add_test(
     NAME jpge_forward_dct
