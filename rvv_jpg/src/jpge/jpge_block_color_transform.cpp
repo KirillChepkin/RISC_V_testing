@@ -22,7 +22,7 @@
 #define CR_B -5329 // 5329/65536 approximately equals 0.081312
 
 namespace rvv_jpge {
-    volatile unsigned int zero = 0;
+    const unsigned int zero = 0;
 
     void jpeg_encoder :: convert_RGB_block_to_YCC(
         vuint8m1_t r_group, vuint8m1_t g_group, vuint8m1_t b_group,
