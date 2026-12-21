@@ -87,37 +87,77 @@ namespace rvv_jpge {
         return __riscv_vlmul_ext_v_u8m1_u8m2(res_8);
     }
 
-    void jpeg_compressor::subsample_and_merge_H2V2(vuint8m2_t block1, vuint8m2_t block2, vuint8m2_t block3, vuint8m2_t block4, vuint8m2_t* result) {
-        size_t y;
-        size_t vl = 4;
+    // void jpeg_compressor::subsample_and_merge_H2V2(vuint8m2_t block1, vuint8m2_t block2, vuint8m2_t block3, vuint8m2_t block4, vuint8m2_t* result) {
+    //     size_t y;
+    //     size_t vl = 4;
+    //     vuint8m2_t output = __riscv_vmv_v_x_u8m2(0, 64);
+
+    //     for (y = 0; y < 4; y++) {
+    //         vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block1, y, vl);
+            
+    //         size_t offset = y * 8;
+    //         output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
+    //     }
+
+    //     for (y = 0; y < 4; y++) {
+    //         vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block2, y, vl);
+            
+    //         size_t offset = y * 8 + 4;
+    //         output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
+    //     }
+
+    //     for (y = 0; y < 4; y++) {
+    //         vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block3, y, vl);
+            
+    //         size_t offset = (y + 4) * 8;
+    //         output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
+    //     }
+
+    //     for (y = 0; y < 4; y++) {
+    //         vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block4, y, vl);
+            
+    //         size_t offset = (y + 4) * 8 + 4;
+    //         output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
+    //     }
+
+    //     *result = output;
+    // }
+
+
+    void jpeg_compressor::subsample_and_merge_H2V2(
+        vuint8m2_t block1,
+        vuint8m2_t block2,
+        vuint8m2_t block3,
+        vuint8m2_t block4,
+        vuint8m2_t* result
+    ) {
+        constexpr size_t vl = 4;
         vuint8m2_t output = __riscv_vmv_v_x_u8m2(0, 64);
 
-        for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block1, y, vl);
-            
+        for (size_t y = 0; y < 4; ++y) {
             size_t offset = y * 8;
-            output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
+
+            vuint8m2_t left = subsample_block_H2V2(block1, y, vl);
+            vuint8m2_t right = subsample_block_H2V2(block2, y, vl);
+
+            output = __riscv_vslideup_vx_u8m2(
+                output, left, offset, offset + 4);
+
+            output = __riscv_vslideup_vx_u8m2(
+                output, right, offset + 4, offset + 8);
         }
 
-        for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block2, y, vl);
-            
-            size_t offset = y * 8 + 4;
-            output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
-        }
-
-        for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block3, y, vl);
-            
+        for (size_t y = 0; y < 4; ++y) {
             size_t offset = (y + 4) * 8;
-            output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
-        }
 
-        for (y = 0; y < 4; y++) {
-            vuint8m2_t res = jpeg_compressor::subsample_block_H2V2(block4, y, vl);
-            
-            size_t offset = (y + 4) * 8 + 4;
-            output = __riscv_vslideup_vx_u8m2(output, res, offset, offset + 4);
+            vuint8m2_t left = subsample_block_H2V2(block3, y, vl);
+            vuint8m2_t right = subsample_block_H2V2(block4, y, vl);
+
+            output = __riscv_vslideup_vx_u8m2(
+                output, left, offset, offset + 4);
+
+            output = __riscv_vslideup_vx_u8m2(
+                output, right, offset + 4, offset + 8);
         }
 
         *result = output;
