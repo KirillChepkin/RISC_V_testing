@@ -176,3 +176,28 @@ add_test(
     NAME jpge_block_subsampling
     COMMAND unit_tests_block_subsampling
 )
+
+add_test(
+    NAME jpge_forward_dct
+    COMMAND unit_tests dct
+)
+
+add_test(
+    NAME jpge_quant_table
+    COMMAND unit_tests quant
+)
+
+add_test(
+    NAME jpge_register_only_forward_dct
+    COMMAND unit_tests dct_regs
+)
+
+add_test(
+    NAME jpge_block_color_transform
+    COMMAND unit_tests_block_color
+)
+
+add_test(
+    NAME jpge_block_subsampling
+    COMMAND unit_tests_block_subsampling
+)
