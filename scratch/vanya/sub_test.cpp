@@ -53,6 +53,74 @@ void test_H1V2() {
     std::cout << "H1V2 test passed\n";
 }
 
+void test_H2V1() {
+    std::array<uint8_t, 64> input1{};
+    std::array<uint8_t, 64> input2{};
+    std::array<uint8_t, 64> expected{};
+    std::array<uint8_t, 64> actual{};
+
+    // Разные значения для каждого блока.
+    for (size_t y = 0; y < 8; ++y) {
+        for (size_t x = 0; x < 8; ++x) {
+            input1[y * 8 + x] = y * 20 + x;
+            input2[y * 8 + x] = 150 + y * 10 + x;
+        }
+    }
+
+    // Граничные значения для проверки максимальной суммы.
+    // Максимальное среднее двух пикселей должно быть 255.
+    input2[0] = 255;
+    input2[1] = 255;
+
+    // Формируем ожидаемый результат.
+    for (size_t y = 0; y < 8; ++y) {
+        for (size_t x = 0; x < 4; ++x) {
+            // Первые четыре столбца — block1.
+            expected[y * 8 + x] =
+                (static_cast<uint16_t>(input1[y * 8 + 2 * x]) +
+                 input1[y * 8 + 2 * x + 1]) / 2;
+
+            // Последние четыре столбца — block2.
+            expected[y * 8 + x + 4] =
+                (static_cast<uint16_t>(input2[y * 8 + 2 * x]) +
+                 input2[y * 8 + 2 * x + 1]) / 2;
+        }
+    }
+
+    // Загружаем блоки в RVV-регистры.
+    vuint8m2_t block1 =
+        __riscv_vle8_v_u8m2(input1.data(), 64);
+
+    vuint8m2_t block2 =
+        __riscv_vle8_v_u8m2(input2.data(), 64);
+
+    vuint8m2_t result;
+
+    rvv_jpge::jpeg_compressor compressor;
+
+    compressor.subsample_and_merge_H2V1(
+        block1, block2, &result
+    );
+
+    // Сохраняем результат.
+    __riscv_vse8_v_u8m2(actual.data(), result, 64);
+
+    // Сравниваем.
+    for (size_t i = 0; i < 64; ++i) {
+        if (actual[i] != expected[i]) {
+            std::cerr
+                << "H2V1 FAILED at index " << i
+                << ": expected " << static_cast<int>(expected[i])
+                << ", got " << static_cast<int>(actual[i])
+                << '\n';
+
+            std::exit(EXIT_FAILURE);
+        }
+    }
+
+    std::cout << "H2V1 PASSED\n";
+}
+
 void test_H2V2() {
     std::array<uint8_t, 64> input1{};
     std::array<uint8_t, 64> input2{};
@@ -146,6 +214,7 @@ void test_H2V2() {
 
 int main() {
     test_H1V2();
+    test_H2V1();
     test_H2V2();
     return 0;
 }
