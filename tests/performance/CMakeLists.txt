@@ -1,3 +1,6 @@
+add_compile_options(-O0)
+
+
 add_executable(
     vector_ct_dct
     test_vector_ct_dct.cpp
@@ -69,22 +72,48 @@ add_test(
     COMMAND perf stat -e cycles $<TARGET_FILE:scalar_ct_dct> --input-only
 )
 
+
+
+
+
+
 add_test(
-    NAME vwaddu_twice
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice>
+    NAME vwaddu_m1_total
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total
 )
 
 add_test(
-    NAME vwaddu_twice_approximate_overhead
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --approximate-overhead
+    NAME vwaddu_m1_overhead
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-overhead
 )
 
 add_test(
-    NAME vwaddu_twice_zero_filling_overhead
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --zero-filling-overhead
+    NAME vwaddu_m1_zero_filling_overhead
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --m1-zero-filling-overhead
 )
 
 add_test(
-    NAME vwaddu_twice_only_loop
+    NAME vwaddu_m1_only_loop
     COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --only-loop
+)
+
+
+
+
+
+
+
+add_test(
+    NAME vwaddu_mf4_total
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-total
+)
+
+add_test(
+    NAME vwaddu_mf4_overhead
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead
+)
+
+add_test(
+    NAME vwaddu_mf4_zero_filling_overhead
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --mf4-zero-filling-overhead
 )
