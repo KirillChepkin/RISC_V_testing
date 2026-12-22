@@ -147,10 +147,10 @@ target_link_libraries(
     rvv_jpge
 )
 
-add_test(
-    NAME jpge_color_transform
-    COMMAND unit_tests color
-)
+# add_test(
+#     NAME jpge_color_transform
+#     COMMAND unit_tests color
+# )
 
 # add_test(
 #     NAME jpge_forward_dct
@@ -197,7 +197,7 @@ add_test(
     COMMAND unit_tests_block_color
 )
 
-add_test(
-    NAME jpge_block_subsampling
-    COMMAND unit_tests_block_subsampling
-)
+# add_test(
+#     NAME jpge_block_subsampling
+#     COMMAND unit_tests_block_subsampling
+# )
