@@ -76,6 +76,15 @@ add_test(
 
 
 
+add_test(
+    NAME vwaddu_m1_total_with_iterations
+    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total 100
+)
+
+
+
+
+
 
 add_test(
     NAME vwaddu_m1_total
