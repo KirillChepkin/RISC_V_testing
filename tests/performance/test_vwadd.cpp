@@ -3,12 +3,10 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
 
 #include <riscv_vector.h>
 
-constexpr std::size_t BLOCKS = 10000;
-constexpr std::size_t BLOCK_SIZE = 64;
-constexpr std::size_t PIXELS = BLOCK_SIZE * BLOCKS;
 
 using PixelArray = std::array<std::uint8_t, PIXELS>;
 
@@ -34,6 +32,17 @@ static inline void populate_array(PixelArray& array) {
 }
 
 int main(int argc, char* argv[]) {
+    std::size_t BLOCKS = 10000;
+
+    unsigned long long blocks = 0;
+    if (argc > 2 && strtol(argv[2], &blocks, 10)) {
+        BLOCKS = static_cast<size_t>blocks;
+    }
+
+    std::size_t BLOCK_SIZE = 64;
+    std::size_t PIXELS = BLOCK_SIZE * BLOCKS;
+
+
     volatile std::uint32_t zero = 0;
 
     populate_array(red);
@@ -43,7 +52,7 @@ int main(int argc, char* argv[]) {
     std::size_t size = PIXELS;
     std::size_t vl = __riscv_vsetvl_e8m1(32);
     std::uint64_t checksum = 0;
-    if (argc == 2 && (strcmp(argv[1], "--vwaddu-m1-total") == 0)) {
+    if (argc > 1 && (strcmp(argv[1], "--vwaddu-m1-total") == 0)) {
         for (std::size_t i = 0; i < size; i += vl) {
             vuint8m1_t reg_red8 = __riscv_vle8_v_u8m1(red.data() + i, vl);
             vuint8m1_t reg_green8 = __riscv_vle8_v_u8m1(green.data() + i, vl);
@@ -62,7 +71,7 @@ int main(int argc, char* argv[]) {
             accumulate_checksum_u32m4(reg_blue32, checksum, vl);
         }
     }
-    else if (argc == 2 && (strcmp(argv[1], "--vwaddu-m1-overhead") == 0)) {
+    else if (argc > 1 && (strcmp(argv[1], "--vwaddu-m1-overhead") == 0)) {
         for (std::size_t i = 0; i < size; i += vl) {
             vuint8m1_t reg_red8 = __riscv_vle8_v_u8m1(red.data() + i, vl);
             vuint8m1_t reg_green8 = __riscv_vle8_v_u8m1(green.data() + i, vl);
@@ -83,7 +92,7 @@ int main(int argc, char* argv[]) {
             accumulate_checksum_u32m4(reg_blue32, checksum, vl);
         }
     }
-    else if (argc == 2 && (strcmp(argv[1], "--vwaddu-mf4-total") == 0)) {
+    else if (argc > 1 && (strcmp(argv[1], "--vwaddu-mf4-total") == 0)) {
         std::size_t quarter_vl = vl / 4;
         for (std::size_t i = 0; i < size; i += vl) {
             vuint8m1_t reg_red8 = __riscv_vle8_v_u8m1(red.data() + i, vl);
@@ -107,7 +116,7 @@ int main(int argc, char* argv[]) {
             accumulate_checksum_u32m1(reg_blue32, checksum);
         }
     }
-    else if (argc == 2 && (strcmp(argv[1], "--vwaddu-mf4-overhead") == 0)) {
+    else if (argc > 1 && (strcmp(argv[1], "--vwaddu-mf4-overhead") == 0)) {
         for (std::size_t i = 0; i < size; i += vl) {
             vuint8m1_t reg_red8 = __riscv_vle8_v_u8m1(red.data() + i, vl);
             vuint8m1_t reg_green8 = __riscv_vle8_v_u8m1(green.data() + i, vl);
@@ -128,7 +137,7 @@ int main(int argc, char* argv[]) {
             accumulate_checksum_u32m1(reg_blue32, checksum);
         }
     }
-    else if (argc == 2 && (strcmp(argv[1], "--mf4-zero-filling-overhead") == 0)) {
+    else if (argc > 1 && (strcmp(argv[1], "--mf4-zero-filling-overhead") == 0)) {
         for (std::size_t i = 0; i < size; i += vl) {
             vuint32m1_t reg_red32 = __riscv_vmv_v_x_u32m1(0, vl);
             vuint32m1_t reg_green32 = __riscv_vmv_v_x_u32m1(0, vl);
@@ -141,7 +150,7 @@ int main(int argc, char* argv[]) {
             );
         }
     }
-    else if (argc == 2 && (strcmp(argv[1], "--m1-zero-filling-overhead") == 0)) {
+    else if (argc > 1 && (strcmp(argv[1], "--m1-zero-filling-overhead") == 0)) {
         for (std::size_t i = 0; i < size; i += vl) {
             vuint32m4_t reg_red32 = __riscv_vmv_v_x_u32m4(0, vl);
             vuint32m4_t reg_green32 = __riscv_vmv_v_x_u32m4(0, vl);
@@ -154,7 +163,7 @@ int main(int argc, char* argv[]) {
             );
         }
     }
-    else if (argc == 2 && (strcmp(argv[1], "--only-loop") == 0)) {
+    else if (argc > 1 && (strcmp(argv[1], "--only-loop") == 0)) {
         for (std::size_t i = 0; i < size; i += vl) {
             asm volatile("" ::: "memory");
         }
