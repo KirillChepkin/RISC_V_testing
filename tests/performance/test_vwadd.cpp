@@ -1,4 +1,4 @@
-#include <array>
+#include <vector>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -18,26 +18,32 @@ static inline void accumulate_checksum_u32m1(vuint32m1_t vector, uint64_t& check
     checksum += (std::uint64_t)__riscv_vmv_x_s_u32m1_u32(vector);
 }
 
-static inline void populate_array(std::vector<std::uint8_t>& array) {
+using PixelArray = std::vector<std::uint8_t>;
+
+static inline void populate_array(PixelArray& array) {
     std::size_t size = array.size();
     for (std::size_t i = 0; i < size; ++i) {
         array[i] = static_cast<std::uint8_t>((i * 17 + 31) % 256);
     }
 }
 
-
-using PixelArray = std::vector<uint8_t>;
-
 int main(int argc, char* argv[]) {
     std::size_t BLOCKS = 10000;
 
-    unsigned long long blocks = 0;
-    if (argc > 2 && blocks) {
+    long long blocks = 0;
+    if (argc > 2) {
         blocks = strtol(argv[2], NULL, 10);
-        BLOCKS = static_cast<size_t>(blocks);
+        if (blocks > 0 || blocks > (1LL << 32)) {
+            BLOCKS = static_cast<size_t>(blocks);
+        }
+        else {
+            std::printf("Wrong CLI argument\n");
+            return 1;
+        }
     }
 
-    std:printf("Performing vwaddu %zu times\n", BLOCKS);
+    // std:printf("Performing vwaddu %zu times\n", BLOCKS);
+    std::printf("Performing vwaddu %zu times\n", BLOCKS);
 
     std::size_t BLOCK_SIZE = 64;
     std::size_t PIXELS = BLOCK_SIZE * BLOCKS;
