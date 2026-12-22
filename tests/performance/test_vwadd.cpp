@@ -8,12 +8,6 @@
 #include <riscv_vector.h>
 
 
-using PixelArray = std::array<std::uint8_t, PIXELS>;
-
-PixelArray red;
-PixelArray green;
-PixelArray blue;
-
 static inline void accumulate_checksum_u32m4(vuint32m4_t vector, uint64_t& checksum, std::size_t vl) {
     vuint32m1_t vzero = __riscv_vmv_v_x_u32m1(0, vl);
     vuint32m1_t vsum = __riscv_vredsum_vs_u32m4_u32m1(vector, vzero, vl);
@@ -24,12 +18,15 @@ static inline void accumulate_checksum_u32m1(vuint32m1_t vector, uint64_t& check
     checksum += (std::uint64_t)__riscv_vmv_x_s_u32m1_u32(vector);
 }
 
-static inline void populate_array(PixelArray& array) {
+static inline void populate_array(std::vector<std::uint8_t>& array) {
     std::size_t size = array.size();
     for (std::size_t i = 0; i < size; ++i) {
         array[i] = static_cast<std::uint8_t>((i * 17 + 31) % 256);
     }
 }
+
+
+using PixelArray = std::vector<uint8_t>;
 
 int main(int argc, char* argv[]) {
     std::size_t BLOCKS = 10000;
@@ -37,13 +34,17 @@ int main(int argc, char* argv[]) {
     unsigned long long blocks = 0;
     if (argc > 2 && blocks) {
         blocks = strtol(argv[2], NULL, 10);
-        BLOCKS = static_cast<size_t>blocks;
+        BLOCKS = static_cast<size_t>(blocks);
     }
 
     std:printf("Performing vwaddu %zu times\n", BLOCKS);
 
     std::size_t BLOCK_SIZE = 64;
     std::size_t PIXELS = BLOCK_SIZE * BLOCKS;
+
+    PixelArray red(PIXELS);
+    PixelArray green(PIXELS);
+    PixelArray blue(PIXELS);
 
 
     volatile std::uint32_t zero = 0;
