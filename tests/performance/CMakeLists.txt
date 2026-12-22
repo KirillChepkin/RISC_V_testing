@@ -142,17 +142,55 @@ add_test(
 
 
 
+# add_test(
+#     NAME vwaddu_mf4_total
+#     COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-total
+# )
+
+# add_test(
+#     NAME vwaddu_mf4_overhead
+#     COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead
+# )
+
+# add_test(
+#     NAME vwaddu_mf4_zero_filling_overhead
+#     COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --mf4-zero-filling-overhead
+# )
+
+
+
 add_test(
     NAME vwaddu_mf4_total
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-total
+    COMMAND bash -c
+    "perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-total 100 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-total 1000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-total 10000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-total 50000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-total 100000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-total 500000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-total 1000000"
 )
 
 add_test(
     NAME vwaddu_mf4_overhead
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead
+    COMMAND bash -c
+    "perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead 100 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead 1000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead 10000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead 50000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead 100000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead 500000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-mf4-overhead 1000000"
 )
 
 add_test(
     NAME vwaddu_mf4_zero_filling_overhead
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --mf4-zero-filling-overhead
+    COMMAND bash -c
+    "perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --mf4-zero-filling-overhead 100 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --mf4-zero-filling-overhead 1000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --mf4-zero-filling-overhead 10000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --mf4-zero-filling-overhead 50000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --mf4-zero-filling-overhead 100000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --mf4-zero-filling-overhead 500000 &&
+     perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --mf4-zero-filling-overhead 1000000"
 )
