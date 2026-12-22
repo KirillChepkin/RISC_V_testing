@@ -35,9 +35,12 @@ int main(int argc, char* argv[]) {
     std::size_t BLOCKS = 10000;
 
     unsigned long long blocks = 0;
-    if (argc > 2 && strtol(argv[2], &blocks, 10)) {
+    if (argc > 2 && blocks) {
+        blocks = strtol(argv[2], NULL, 10);
         BLOCKS = static_cast<size_t>blocks;
     }
+
+    std:printf("Performing vwaddu %zu times\n", BLOCKS);
 
     std::size_t BLOCK_SIZE = 64;
     std::size_t PIXELS = BLOCK_SIZE * BLOCKS;
