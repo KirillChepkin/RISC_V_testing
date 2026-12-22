@@ -77,12 +77,15 @@ add_test(
 
 
 add_test(
-    NAME vwaddu_m1_total_with_iterations
+    NAME vwaddu_m1_total
     COMMAND bash -c 
             "perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total 100 &&
             perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total 1000 &&
             perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total 10000 &&
-            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total 100000"
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total 50000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total 100000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total 500000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total 1000000"
 )
 
 
@@ -90,24 +93,47 @@ add_test(
 
 
 
-add_test(
-    NAME vwaddu_m1_total
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total
-)
+# add_test(
+#     NAME vwaddu_m1_total
+#     COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-total
+# )
 
 add_test(
     NAME vwaddu_m1_overhead
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-overhead
+    COMMAND bash -c
+            "perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-overhead 100 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-overhead 1000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-overhead 10000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-overhead 50000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-overhead 100000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-overhead 500000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --vwaddu-m1-overhead 1000000"
 )
+
+
 
 add_test(
     NAME vwaddu_m1_zero_filling_overhead
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --m1-zero-filling-overhead
+    COMMAND bash -c
+            "perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --m1-zero-filling-overhead 100 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --m1-zero-filling-overhead 1000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --m1-zero-filling-overhead 10000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --m1-zero-filling-overhead 50000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --m1-zero-filling-overhead 100000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --m1-zero-filling-overhead 500000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --m1-zero-filling-overhead 1000000"
 )
 
 add_test(
     NAME vwaddu_m1_only_loop
-    COMMAND perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --only-loop
+    COMMAND bash -c
+            "perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --only-loop 100 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --only-loop 1000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --only-loop 10000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --only-loop 50000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --only-loop 100000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --only-loop 500000 &&
+            perf stat -e cycles $<TARGET_FILE:vwaddu_twice> --only-loop 1000000"
 )
 
 
