@@ -1,8 +1,9 @@
-#include <array>
+#include <vector>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
 
 #include <riscv_vector.h>
 
@@ -10,12 +11,17 @@
 #include "jpge_register_only_forward_dct.h"
 
 namespace {
+// constexpr std::size_t BLOCK_SIZE = 8;
+// constexpr std::size_t PIXELS = BLOCK_SIZE * BLOCK_SIZE;
+// constexpr std::size_t BLOCKS = 10000;
+// constexpr std::size_t TOTAL_PIXELS = BLOCKS * PIXELS;
+// using PixelBlock = std::array<std::uint8_t, TOTAL_PIXELS>;
+// using CoefficientBlock = std::array<std::int32_t, PIXELS>;
+
+using PixelBlock = std::vector<std::uint8_t>;
+using CoefficientBlock = std::vector<std::int32_t>;
 constexpr std::size_t BLOCK_SIZE = 8;
 constexpr std::size_t PIXELS = BLOCK_SIZE * BLOCK_SIZE;
-constexpr std::size_t BLOCKS = 10000;
-constexpr std::size_t TOTAL_PIXELS = BLOCKS * PIXELS;
-using PixelBlock = std::array<std::uint8_t, TOTAL_PIXELS>;
-using CoefficientBlock = std::array<std::int32_t, PIXELS>;
 
 void print_block(const char* name, const CoefficientBlock& block)
 {
@@ -127,16 +133,63 @@ std::uint64_t accumulate_checksum(
 
 
 
+
+
 int main(int argc, char* argv[])
 {
-    PixelBlock red{}, green{}, blue{};
+    // std::size_t BLOCKS = 10000;
+
+    // long long blocks = 0;
+    // if (argc > 2) {
+    //     blocks = strtol(argv[2], NULL, 10);
+    //     if (blocks > 0 && blocks < (1LL << 32)) {
+    //         BLOCKS = static_cast<size_t>(blocks);
+    //     }
+    //     else {
+    //         std::printf("Wrong CLI argument\n");
+    //         return 1;
+    //     }
+    // }
+
+
+
+    std::size_t BLOCKS = 10000;
+    bool input_only = false;
+
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--input-only") == 0) {
+            input_only = true;
+        }
+        else {
+            char* end = nullptr;
+            const long long blocks = std::strtoll(argv[i], &end, 10);
+
+            if (end == argv[i] || *end != '\0' ||
+                blocks <= 0 || blocks >= (1LL << 32)) {
+                std::fprintf(stderr, "Invalid block count: %s\n", argv[i]);
+                return 1;
+            }
+
+            BLOCKS = static_cast<std::size_t>(blocks);
+        }
+    }
+
+
+
+    // std::size_t BLOCKS = 10000;
+    std::size_t TOTAL_PIXELS = BLOCKS * PIXELS;
+
+
+    CoefficientBlock y_coefficients(PIXELS), cb_coefficients(PIXELS), cr_coefficients(PIXELS);
+    PixelBlock red(TOTAL_PIXELS), green(TOTAL_PIXELS), blue(TOTAL_PIXELS);
+
+
     for (std::size_t i = 0; i < TOTAL_PIXELS; ++i) {
         red[i] = static_cast<std::uint8_t>((i * 17 + 31) % 256);
         green[i] = static_cast<std::uint8_t>((i * 29 + 73) % 256);
         blue[i] = static_cast<std::uint8_t>((i * 43 + 19) % 256);
     }
 
-    CoefficientBlock y_coefficients{}, cb_coefficients{}, cr_coefficients{};
     const std::size_t input_vl = __riscv_vsetvl_e8m1(32);
     if (input_vl != 32) {
         std::fprintf(stderr, "RVV vector length is insufficient\n");
@@ -145,13 +198,16 @@ int main(int argc, char* argv[])
     rvv_jpge::jpeg_encoder encoder;
     std::uint64_t checksum = 0;
 
-    if (argc > 1 && std::strcmp(argv[1], "--input-only") == 0) {
-        return 0;
-    }
+    // int overhead_only = 0;
+    // if (argc > 1 && std::strcmp(argv[1], "--input-only") == 0) {
+    //     overhead_only = 1;
+    // }
 
     for (std::size_t i = 0; i < BLOCKS; i++) {
-        transform_component_vector(
-            encoder, red, green, blue, y_coefficients, cb_coefficients, cr_coefficients, input_vl, i * PIXELS);
+        if (input_only) {
+            transform_component_vector(
+                encoder, red, green, blue, y_coefficients, cb_coefficients, cr_coefficients, input_vl, i * PIXELS);
+        }
 
         checksum = accumulate_checksum(y_coefficients, cb_coefficients, cr_coefficients, checksum);
         // print_block("Y DCT coefficients", y_coefficients);

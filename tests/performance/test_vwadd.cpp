@@ -33,7 +33,7 @@ int main(int argc, char* argv[]) {
     long long blocks = 0;
     if (argc > 2) {
         blocks = strtol(argv[2], NULL, 10);
-        if (blocks > 0 || blocks > (1LL << 32)) {
+        if (blocks > 0 && blocks < (1LL << 32)) {
             BLOCKS = static_cast<size_t>(blocks);
         }
         else {
